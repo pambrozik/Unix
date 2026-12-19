@@ -1,0 +1,2366 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unix Store · 25 min — Ściąga Kolokwialna Unix/Linux (Bash)</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS — APPLE STORE LIGHT & APPLE PRO DARK
+       ========================================================================= */
+    :root {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface-2: #fbfbfd;
+      --surface-tint: #f0f0f5;
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --border: rgba(0, 0, 0, 0.08);
+      --border-strong: rgba(0, 0, 0, 0.14);
+      --accent: #0071e3;
+      --accent-soft: rgba(0, 113, 227, 0.11);
+      --red: #ff3b30;
+      --red-soft: rgba(255, 59, 48, 0.10);
+      --orange: #ff9500;
+      --orange-soft: rgba(255, 149, 0, 0.12);
+      --green: #34c759;
+      --green-dark: #1f8a3b;
+      --green-soft: rgba(52, 199, 89, 0.12);
+      --indigo: #5856d6;
+      --indigo-soft: rgba(88, 86, 214, 0.12);
+      --glass: rgba(255, 255, 255, 0.82);
+      --shadow-sm: 0 4px 20px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.16);
+      --term-bg: #1c1c1e;
+      --term-bar: #2c2c2e;
+      --term-text: #f5f5f7;
+      --radius-card: 22px;
+      --radius-sm: 14px;
+      --radius-pill: 999px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #000000;
+      --surface: #161617;
+      --surface-2: #1d1d1f;
+      --surface-tint: #262629;
+      --text: #f5f5f7;
+      --muted: #a1a1a6;
+      --border: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --accent: #2997ff;
+      --accent-soft: rgba(41, 151, 255, 0.16);
+      --red-soft: rgba(255, 69, 58, 0.16);
+      --orange-soft: rgba(255, 159, 10, 0.16);
+      --green-dark: #30d158;
+      --green-soft: rgba(48, 209, 88, 0.16);
+      --indigo-soft: rgba(94, 92, 230, 0.22);
+      --glass: rgba(22, 22, 23, 0.84);
+      --shadow-sm: 0 4px 20px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.55);
+      --term-bg: #0c0c0e;
+      --term-bar: #1c1c1e;
+    }
+
+    /* =========================================================================
+       2. RESET & BASE RENDERING SAFEGUARDS
+       ========================================================================= */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+    svg { flex-shrink: 0; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+    .hidden { display: none !important; }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Inline code & code blocks */
+    .ic {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      background: var(--surface-tint);
+      color: var(--text);
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    pre, code { font-family: var(--font-mono); }
+    pre {
+      margin: 0;
+      overflow-x: auto;
+      max-width: 100%;
+      word-break: normal;
+      white-space: pre;
+    }
+
+    /* Apple Squircle Gradients */
+    .g-red    { background: linear-gradient(135deg, #ff3b30, #ff6b35); color: #fff; }
+    .g-cyan   { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; }
+    .g-blue   { background: linear-gradient(135deg, #0071e3, #38bdf8); color: #fff; }
+    .g-purple { background: linear-gradient(135deg, #af52de, #5856d6); color: #fff; }
+    .g-green  { background: linear-gradient(135deg, #34c759, #059669); color: #fff; }
+    .g-amber  { background: linear-gradient(135deg, #ff9500, #ea580c); color: #fff; }
+    .g-teal   { background: linear-gradient(135deg, #14b8a6, #0284c7); color: #fff; }
+    .g-slate  { background: linear-gradient(135deg, #64748b, #334155); color: #fff; }
+    .g-rose   { background: linear-gradient(135deg, #f43f5e, #e11d48); color: #fff; }
+    .g-pro    { background: linear-gradient(135deg, #1e1b4b, #4f46e5, #0ea5e9); color: #fff; }
+
+    /* =========================================================================
+       3. STICKY GLASS TOP BAR & ULTRA-SMART SPOTLIGHT
+       ========================================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--glass);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-row1 {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 20px;
+      max-width: 1360px;
+      margin: 0 auto;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #1d1d1f, #434347);
+      color: #fff;
+    }
+    [data-theme="dark"] .brand-icon {
+      background: linear-gradient(135deg, #2997ff, #5856d6);
+    }
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+    }
+
+    .search-wrap {
+      flex: 1 1 320px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .search-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .search-wrap input {
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      width: 100%;
+      min-width: 0;
+    }
+    .search-kbd {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface-tint);
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .search-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .btn-pill {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: var(--radius-pill);
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .btn-pill:hover { background: var(--surface-tint); }
+    .btn-pill.active-trap {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red);
+    }
+    .btn-clear {
+      border: none;
+      background: var(--surface-tint);
+      color: var(--muted);
+      border-radius: var(--radius-pill);
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-clear:hover { background: var(--border-strong); color: var(--text); }
+
+    /* Row 2: Horizontal Chapter Nav */
+    .topbar-row2 {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 20px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .topbar-row2::-webkit-scrollbar { display: none; }
+    .sec-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .sec-pill:hover { color: var(--text); background: var(--surface-tint); }
+    .sec-pill.active-spy {
+      background: var(--text);
+      color: var(--bg);
+    }
+    .sec-pill.pro-pill {
+      border-color: rgba(88, 86, 214, 0.35);
+      color: var(--indigo);
+      background: var(--indigo-soft);
+    }
+    .sec-pill.pro-pill.active-spy {
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    /* Spotlight Quick-Results Dropdown */
+    .spotlight-panel {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 20px 12px;
+    }
+    .spot-box {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .spot-head {
+      padding: 9px 14px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .spot-dym { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .dym-chip {
+      border: 1px solid rgba(0, 113, 227, 0.35);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: var(--radius-pill);
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dym-chip:hover { background: var(--accent); color: #fff; }
+    .spot-list { max-height: 330px; overflow-y: auto; }
+    .spot-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+    .spot-item:last-child { border-bottom: none; }
+    .spot-item:hover, .spot-item.spot-active { background: var(--accent-soft); }
+    .spot-main { min-width: 0; flex: 1; }
+    .spot-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .spot-title { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--text); }
+    .spot-badge { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--surface-tint); color: var(--muted); }
+    .mb-exact { background: var(--green-soft); color: var(--green-dark); }
+    .mb-syn   { background: var(--accent-soft); color: var(--accent); }
+    .mb-fuzzy { background: var(--orange-soft); color: #c25e00; }
+    [data-theme="dark"] .mb-fuzzy { color: #ff9f0a; }
+    .spot-snippet { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .spot-insp-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .spot-insp-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* =========================================================================
+       4. HERO, 10-CATEGORY SHELF & BEGINNER ONBOARDING
+       ========================================================================= */
+    .hero {
+      padding: 40px 0 24px;
+    }
+    .hero-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .hero-eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(2.1rem, 4.2vw, 3.4rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+    }
+    .hero h1 span { color: var(--muted); font-weight: 600; }
+    .hero-sub {
+      max-width: 680px;
+      color: var(--muted);
+      font-size: 16px;
+      margin: 12px 0 0;
+    }
+    .ctrlf-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* 10-Category Shelf */
+    .shelf-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .shelf-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      min-width: 0;
+    }
+    .shelf-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent);
+    }
+    .shelf-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+    }
+    .shelf-num { font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase; }
+    .shelf-title { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
+    .shelf-desc { font-size: 12px; color: var(--muted); }
+
+    /* Beginner Quick-Route & Metaphors */
+    .onboarding-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      margin-bottom: 16px;
+    }
+    .bento-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+    }
+    .bento-panel h3 {
+      margin: 0 0 14px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .route-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .route-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+      min-width: 0;
+    }
+    .route-card:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .route-ico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; }
+    .route-q { font-size: 12.5px; font-weight: 700; line-height: 1.25; }
+    .route-go { font-size: 11.5px; color: var(--accent); font-weight: 600; margin-top: 2px; }
+
+    .metaphor-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .metaphor-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      min-width: 0;
+    }
+    .metaphor-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .metaphor-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+    /* =========================================================================
+       5. SECTION BANNERS & CARDS (APPLE BENTO GRID)
+       ========================================================================= */
+    .sec-block {
+      padding-top: 44px;
+      scroll-margin-top: 136px;
+    }
+    .sec-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--border);
+    }
+    .sec-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+      flex: 1 1 360px;
+    }
+    .sec-squircle {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+    .sec-eyebrow {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--sec-accent, var(--accent));
+    }
+    .sec-title {
+      margin: 2px 0 0;
+      font-size: clamp(1.75rem, 3.2vw, 2.55rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+    }
+    .sec-desc {
+      margin: 4px 0 0;
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+    .sec-count-pill {
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .cards-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .apple-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      min-width: 0;
+    }
+    .apple-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent);
+    }
+    .apple-card.trap-card {
+      border-top: 3px solid var(--red);
+    }
+    .apple-card.pro-card {
+      border-top: 3px solid var(--indigo);
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cmd-pill {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--surface-tint);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .trap-badge {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--red);
+      background: var(--red-soft);
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .pro-badge {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      padding: 3px 10px;
+      border-radius: 9px;
+    }
+    .card-desc {
+      font-size: 13.5px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .card-ex {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      color: var(--muted);
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    .card-ex strong { color: var(--text); }
+    .trap-alert {
+      font-size: 12.5px;
+      background: var(--red-soft);
+      border-left: 3px solid var(--red);
+      border-radius: 10px;
+      padding: 8px 11px;
+      color: var(--text);
+    }
+    .ok-alert {
+      font-size: 12.5px;
+      background: var(--green-soft);
+      border-left: 3px solid var(--green);
+      border-radius: 10px;
+      padding: 8px 11px;
+      color: var(--text);
+    }
+    .card-bottom {
+      margin-top: auto;
+      padding-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .sr-tags {
+      font-size: 11px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .inspect-link {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       6. INTERACTIVE LAB WIDGETS (ROZDZIAŁ 02)
+       ========================================================================= */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+    .lab-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .lab-head h3 { margin: 0; font-size: 16px; font-weight: 700; }
+    .chmod-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .chmod-table th, .chmod-table td { padding: 7px 8px; text-align: center; border-bottom: 1px solid var(--border); }
+    .chmod-table th { font-size: 11.5px; color: var(--muted); text-transform: uppercase; }
+    .chmod-chk { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+    .lab-out-box {
+      background: var(--term-bg);
+      color: var(--term-text);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      overflow-x: auto;
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .lab-chip {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: var(--radius-pill);
+      padding: 5px 11px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .lab-chip:hover { border-color: var(--accent); }
+    .lab-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .stream-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .stream-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 12px;
+      min-width: 0;
+    }
+    .stream-box strong { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+
+    /* =========================================================================
+       7. MACOS TERMINAL MOCKUPS, VIM/NANO KEYS, EXERCISES & PRO BANNER
+       ========================================================================= */
+    .mac-term {
+      background: var(--term-bg);
+      color: var(--term-text);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .mac-term-bar {
+      background: var(--term-bar);
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: #a1a1a6;
+      font-family: var(--font-mono);
+    }
+    .t-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .td-r { background: #ff5f56; }
+    .td-y { background: #ffbd2e; }
+    .td-g { background: #27c93f; }
+    .mac-term-body {
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 12.2px;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    kbd {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 2px 0 var(--border-strong);
+      color: var(--text);
+    }
+
+    .cat-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .cat-pill {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: var(--radius-pill);
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .cat-pill:hover { border-color: var(--accent); }
+    .cat-pill.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+    .ex-ans {
+      background: var(--green-soft);
+      border: 1px solid rgba(52, 199, 89, 0.35);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--green-dark);
+    }
+    .ex-why { font-size: 12.5px; color: var(--muted); }
+
+    /* Chapter 10 PRO Banner */
+    .pro-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #172554 100%);
+      color: #f8fafc;
+      border-radius: 26px;
+      padding: 30px;
+      margin-bottom: 22px;
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .pro-banner-left { display: flex; align-items: center; gap: 18px; flex: 1 1 400px; min-width: 0; }
+    .pro-eyebrow { font-size: 11.5px; font-weight: 800; letter-spacing: 0.09em; color: #38bdf8; text-transform: uppercase; }
+    .pro-title { margin: 4px 0 0; font-size: clamp(1.8rem, 3.4vw, 2.6rem); font-weight: 800; letter-spacing: -0.03em; color: #fff; line-height: 1.1; }
+    .pro-desc { margin: 6px 0 0; font-size: 14.5px; color: #cbd5e1; }
+    .pro-pill-count { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); color: #fff; padding: 7px 15px; border-radius: var(--radius-pill); font-size: 13px; font-weight: 700; white-space: nowrap; }
+
+    /* =========================================================================
+       8. APPLE SHEET MODAL (INSPECTOR)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 26px;
+      width: 100%;
+      max-width: 760px;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+    .modal-cat { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; color: var(--accent); }
+    .modal-title { margin: 4px 0 0; font-size: 22px; font-weight: 700; font-family: var(--font-mono); }
+    .modal-close {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-tint);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .modal-human {
+      font-size: 15px;
+      background: var(--accent-soft);
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: var(--text);
+    }
+    .modal-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .modal-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .modal-table td:first-child { font-family: var(--font-mono); font-weight: 700; width: 34%; color: var(--accent); }
+    .copy-btn {
+      margin-left: auto;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border-radius: 8px;
+      padding: 3px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--accent); border-color: var(--accent); }
+    .ex-grid-modal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .ex-box-m {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .ex-box-m strong { display: block; font-size: 11px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+
+    /* Highlight & Pulse */
+    mark.hl-match { background: #ffe58f; color: #1d1d1f; padding: 0 2px; border-radius: 4px; }
+    @keyframes pulseCard {
+      0% { box-shadow: 0 0 0 0 rgba(0, 113, 227, 0.55); border-color: var(--accent); }
+      50% { box-shadow: 0 0 0 10px rgba(0, 113, 227, 0); border-color: var(--accent); }
+      100% { box-shadow: var(--shadow-sm); }
+    }
+    .pulse-target { animation: pulseCard 1.1s ease-out 2; }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      margin: 30px 0;
+    }
+
+    footer {
+      margin-top: 64px;
+      padding: 28px 20px 48px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* =========================================================================
+       9. RESPONSIVE BREAKPOINTS
+       ========================================================================= */
+    @media (max-width: 1120px) {
+      .shelf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .onboarding-grid, .lab-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .cards-grid, .cards-grid-2, .route-grid, .metaphor-grid, .stream-boxes, .ex-grid-modal {
+        grid-template-columns: 1fr;
+      }
+      .shelf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sec-squircle { width: 46px; height: 46px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================= -->
+  <!-- STICKY GLASS TOP BAR                                                    -->
+  <!-- ======================================================================= -->
+  <header class="topbar">
+    <div class="topbar-row1">
+      <a href="#top" class="brand">
+        <span class="brand-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+        </span>
+        <span>Unix Store</span>
+        <span class="brand-sub">25 min · ABCD</span>
+      </a>
+
+      <div class="search-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input id="searchInput" type="text" placeholder="Szukaj komendy, flagi, pojęcia lub nawet z literówką (np. chmdo, pamięć, jobs)..." autocomplete="off">
+        <span class="search-kbd">/</span>
+        <span class="search-count"><span id="visibleCount">0</span>/<span id="totalCount">0</span></span>
+        <button id="clearBtn" type="button" class="btn-clear" title="Wyczyść filtr (ESC)">Wyczyść</button>
+      </div>
+
+      <button id="trapToggleBtn" type="button" class="btn-pill">⚠️ Tylko pułapki</button>
+      <button id="themeToggleBtn" type="button" class="btn-pill" title="Przełącz motyw">🌙 Ciemny</button>
+    </div>
+
+    <nav id="spyNav" class="topbar-row2" aria-label="Nawigacja rozdziałów">
+      <a href="#pulapki" class="sec-pill" data-spy="pulapki">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        01 Pułapki (18)
+      </a>
+      <a href="#labs" class="sec-pill" data-spy="labs">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 3h6"></path><path d="M10 3v6l-4.5 9A2 2 0 0 0 7.3 21h9.4a2 2 0 0 0 1.8-3L14 9V3"></path></svg>
+        02 Laboratorium (4)
+      </a>
+      <a href="#pliki" class="sec-pill" data-spy="pliki">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+        03 Pliki &amp; Prawa
+      </a>
+      <a href="#tekst" class="sec-pill" data-spy="tekst">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="16" y2="12"></line><line x1="4" y1="18" x2="12" y2="18"></line></svg>
+        04 Tekst &amp; Regex
+      </a>
+      <a href="#procesy" class="sec-pill" data-spy="procesy">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect></svg>
+        05 Procesy &amp; SSH
+      </a>
+      <a href="#bash" class="sec-pill" data-spy="bash">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+        06 Bash &amp; Trap
+      </a>
+      <a href="#skrypty" class="sec-pill" data-spy="skrypty">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        07 Czytanie Skryptów
+      </a>
+      <a href="#edytory" class="sec-pill" data-spy="edytory">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"></rect><line x1="6" y1="10" x2="6.01" y2="10"></line><line x1="10" y1="10" x2="10.01" y2="10"></line><line x1="14" y1="10" x2="14.01" y2="10"></line><line x1="18" y1="10" x2="18.01" y2="10"></line></svg>
+        08 Vim &amp; Nano
+      </a>
+      <a href="#przykladowe-zadania" class="sec-pill" data-spy="przykladowe-zadania">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+        09 Plik przykładowych zadań (43)
+      </a>
+      <a href="#kompendium-pro" class="sec-pill pro-pill" data-spy="kompendium-pro">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+        10 Kompendium PRO
+      </a>
+    </nav>
+
+    <!-- Ultra-Smart Spotlight Dropdown -->
+    <div id="spotlightPanel" class="spotlight-panel hidden" aria-live="polite">
+      <div class="spot-box">
+        <div class="spot-head">
+          <span>⚡ Najlepsze trafienia (↑/↓ wybór · Enter skok · ESC zamknij i przywróć Ctrl+F)</span>
+          <div id="spotDym" class="spot-dym hidden"></div>
+        </div>
+        <div id="spotList" class="spot-list"></div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- ===================================================================== -->
+    <!-- HERO, 10-CATEGORY SHELF & BEGINNER ONBOARDING                         -->
+    <!-- ===================================================================== -->
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-eyebrow">SYSTEMY UNIX / LINUX · BASH · 100% OFFLINE</div>
+          <h1>Wszystko na kolokwium.<br><span>Znajdź odpowiedź w 5 sekund.</span></h1>
+          <p class="hero-sub">Każda sekcja jest domyślnie rozwinięta dla <strong>Ctrl+F</strong>. Kliknij dowolną kartę, pułapkę, skrypt lub zadanie, aby otworzyć <strong>Inspektor</strong> z tłumaczeniem po ludzku, flagami i przykładem.</p>
+        </div>
+        <div class="ctrlf-banner">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span>100% DOM rozwinięte · <kbd>Ctrl+F</kbd> &amp; <kbd>/</kbd> &amp; <kbd>ESC</kbd></span>
+        </div>
+      </div>
+
+      <!-- 10-Category Shelf -->
+      <div class="shelf-grid">
+        <a href="#pulapki" class="shelf-tile">
+          <div class="shelf-ico g-red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>
+          <span class="shelf-num">Rozdział 01</span>
+          <div class="shelf-title">Pułapki ABCD</div>
+          <div class="shelf-desc">18 najczęstszych haczyków</div>
+        </a>
+        <a href="#labs" class="shelf-tile">
+          <div class="shelf-ico g-cyan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 3h6"></path><path d="M10 3v6l-4.5 9A2 2 0 0 0 7.3 21h9.4a2 2 0 0 0 1.8-3L14 9V3"></path></svg></div>
+          <span class="shelf-num">Rozdział 02</span>
+          <div class="shelf-title">Laboratorium</div>
+          <div class="shelf-desc">4 interaktywne dekodery</div>
+        </a>
+        <a href="#pliki" class="shelf-tile">
+          <div class="shelf-ico g-blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg></div>
+          <span class="shelf-num">Rozdział 03</span>
+          <div class="shelf-title">Pliki &amp; Prawa</div>
+          <div class="shelf-desc">ls, chmod, file, find, date</div>
+        </a>
+        <a href="#tekst" class="shelf-tile">
+          <div class="shelf-ico g-purple"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="16" y2="12"></line><line x1="4" y1="18" x2="12" y2="18"></line></svg></div>
+          <span class="shelf-num">Rozdział 04</span>
+          <div class="shelf-title">Tekst &amp; Regex</div>
+          <div class="shelf-desc">grep, sed, awk, tr, cut, tee</div>
+        </a>
+        <a href="#procesy" class="shelf-tile">
+          <div class="shelf-ico g-green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect></svg></div>
+          <span class="shelf-num">Rozdział 05</span>
+          <div class="shelf-title">Procesy &amp; SSH</div>
+          <div class="shelf-desc">ps, kill, jobs, ulimit, screen</div>
+        </a>
+        <a href="#bash" class="shelf-tile">
+          <div class="shelf-ico g-amber"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg></div>
+          <span class="shelf-num">Rozdział 06</span>
+          <div class="shelf-title">Bash &amp; Trap</div>
+          <div class="shelf-desc">$?, $#, PS1, set -vx, trap</div>
+        </a>
+        <a href="#skrypty" class="shelf-tile">
+          <div class="shelf-ico g-teal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></div>
+          <span class="shelf-num">Rozdział 07</span>
+          <div class="shelf-title">Czytanie Skryptów</div>
+          <div class="shelf-desc">Algorytm + 7 makiet Terminal</div>
+        </a>
+        <a href="#edytory" class="shelf-tile">
+          <div class="shelf-ico g-slate"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"></rect><line x1="6" y1="10" x2="6.01" y2="10"></line><line x1="10" y1="10" x2="10.01" y2="10"></line><line x1="14" y1="10" x2="14.01" y2="10"></line><line x1="18" y1="10" x2="18.01" y2="10"></line></svg></div>
+          <span class="shelf-num">Rozdział 08</span>
+          <div class="shelf-title">Vim &amp; Nano</div>
+          <div class="shelf-desc">Klawisze Magic Keyboard</div>
+        </a>
+        <a href="#przykladowe-zadania" class="shelf-tile">
+          <div class="shelf-ico g-rose"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></div>
+          <span class="shelf-num">Rozdział 09</span>
+          <div class="shelf-title">Przykładowe zadania</div>
+          <div class="shelf-desc">43 kompletne rozwiązania</div>
+        </a>
+        <a href="#kompendium-pro" class="shelf-tile" style="border-color: rgba(88,86,214,0.35);">
+          <div class="shelf-ico g-pro"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg></div>
+          <span class="shelf-num" style="color:var(--indigo);">Rozdział 10 · PRO</span>
+          <div class="shelf-title">Kompendium PRO</div>
+          <div class="shelf-desc">8 modułów mistrzowskich</div>
+        </a>
+      </div>
+
+      <!-- Beginner Onboarding -->
+      <div class="onboarding-grid">
+        <div class="bento-panel">
+          <h3>🧭 Nie znasz Unixa? Powiedz, co widzisz w pytaniu:</h3>
+          <div class="route-grid">
+            <a href="#pliki" class="route-card">
+              <span class="route-ico g-blue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>
+              <div><div class="route-q">Widzisz <span class="ic">-rwxr-x---</span> lub <span class="ic">chmod 750</span>?</div><div class="route-go">Skocz do 03 Pliki &amp; Prawa →</div></div>
+            </a>
+            <a href="#tekst" class="route-card">
+              <span class="route-ico g-purple"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="16" y2="12"></line><line x1="4" y1="18" x2="12" y2="18"></line></svg></span>
+              <div><div class="route-q">Widzisz <span class="ic">awk</span>, <span class="ic">sed</span>, <span class="ic">grep</span>, <span class="ic">cut</span>?</div><div class="route-go">Skocz do 04 Tekst &amp; Regex →</div></div>
+            </a>
+            <a href="#procesy" class="route-card">
+              <span class="route-ico g-green"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></span>
+              <div><div class="route-q">Widzisz <span class="ic">jobs</span>, <span class="ic">fg</span>, <span class="ic">Ctrl+Z</span>, <span class="ic">kill</span>?</div><div class="route-go">Skocz do 05 Procesy &amp; SSH →</div></div>
+            </a>
+            <a href="#skrypty" class="route-card">
+              <span class="route-ico g-teal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg></span>
+              <div><div class="route-q">Widzisz skrypt <span class="ic">#!/bin/bash</span>?</div><div class="route-go">Skocz do 07 Czytanie Skryptów →</div></div>
+            </a>
+            <a href="#labs" class="route-card">
+              <span class="route-ico g-cyan"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"></path><polyline points="12 5 19 12 12 19"></polyline></svg></span>
+              <div><div class="route-q">Widzisz <span class="ic">|&amp; tee -a</span>, <span class="ic">&gt;</span> lub <span class="ic">date</span>?</div><div class="route-go">Skocz do 02 Laboratorium →</div></div>
+            </a>
+            <a href="#edytory" class="route-card">
+              <span class="route-ico g-slate"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"></rect></svg></span>
+              <div><div class="route-q">Widzisz <span class="ic">vim</span>, <span class="ic">:wq</span> lub <span class="ic">nano</span>?</div><div class="route-go">Skocz do 08 Vim &amp; Nano →</div></div>
+            </a>
+          </div>
+        </div>
+
+        <div class="bento-panel">
+          <h3>💡 Słownik od zera (4 proste metafory)</h3>
+          <div class="metaphor-grid">
+            <div class="metaphor-card">
+              <div class="metaphor-title">💬 Terminal (Bash)</div>
+              <div class="metaphor-desc">Czat tekstowy z systemem. Wpisujesz rozkaz, wciskasz Enter, system odpisuje wynikiem.</div>
+            </div>
+            <div class="metaphor-card">
+              <div class="metaphor-title">🎛️ Flagi (<span class="ic">-a -v -l</span>)</div>
+              <div class="metaphor-desc">Przełączniki opcji przy komendzie. Można je łączyć: <span class="ic">grep -i -v</span> to to samo co <span class="ic">grep -iv</span>.</div>
+            </div>
+            <div class="metaphor-card">
+              <div class="metaphor-title">🏭 Potok (<span class="ic">|</span>)</div>
+              <div class="metaphor-desc">Taśma produkcyjna: wynik programu z lewej wpada jako wejście do programu po prawej.</div>
+            </div>
+            <div class="metaphor-card">
+              <div class="metaphor-title">📢 StdOut vs StdErr</div>
+              <div class="metaphor-desc"><strong>StdOut (1)</strong> = zwykły wynik; <strong>StdErr (2)</strong> = kanał błędów. <span class="ic">|&amp;</span> przesyła oba naraz.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ROZDZIAŁ 01: PUŁAPKI KOLOKWIALNE (18)                                 -->
+    <!-- ===================================================================== -->
+    <section id="pulapki" class="sec-block" style="--sec-accent: #ff3b30;">
+      <div class="sec-banner">
+        <div class="sec-banner-left">
+          <div class="sec-squircle g-red"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>
+          <div>
+            <div class="sec-eyebrow">ROZDZIAŁ 01 · NAJWYŻSZY PRIORYTET</div>
+            <h2 class="sec-title">Pułapki Kolokwialne ABCD</h2>
+            <p class="sec-desc">18 najczęstszych haczyków, na których najłatwiej stracić punkty. Kliknij dowolną kartę, aby otworzyć Inspektor.</p>
+          </div>
+        </div>
+        <span class="sec-count-pill">18 pułapek</span>
+      </div>
+      <div id="trapsGrid" class="cards-grid"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ROZDZIAŁ 02: LABORATORIUM WIZUALNE (4 WIDŻETY BENTO)                  -->
+    <!-- ===================================================================== -->
+    <section id="labs" class="sec-block" style="--sec-accent: #0ea5e9;">
+      <div class="sec-banner">
+        <div class="sec-banner-left">
+          <div class="sec-squircle g-cyan"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 3h6"></path><path d="M10 3v6l-4.5 9A2 2 0 0 0 7.3 21h9.4a2 2 0 0 0 1.8-3L14 9V3"></path></svg></div>
+          <div>
+            <div class="sec-eyebrow">ROZDZIAŁ 02 · INTERAKTYWNE DEKODERY</div>
+            <h2 class="sec-title">Laboratorium Wizualne</h2>
+            <p class="sec-desc">Przeliczaj uprawnienia, testuj przekierowania strumieni, formatuj datę i prześledź stany jobs na żywo.</p>
+          </div>
+        </div>
+        <span class="sec-count-pill">4 widżety</span>
+      </div>
+
+      <div class="lab-grid">
+        <!-- Widget 1: chmod + umask + ls -l -->
+        <div class="lab-card">
+          <div class="lab-head">
+            <h3>🔐 Dekoder chmod + umask + ls -l</h3>
+            <div class="chip-row">
+              <button type="button" class="lab-chip" data-preset="750">750</button>
+              <button type="button" class="lab-chip" data-preset="644">644</button>
+              <button type="button" class="lab-chip" data-preset="500">500</button>
+              <button type="button" class="lab-chip" data-preset="000">000</button>
+            </div>
+          </div>
+          <table class="chmod-table">
+            <thead><tr><th>Kto</th><th>r (4)</th><th>w (2)</th><th>x (1)</th><th>Cyfra</th></tr></thead>
+            <tbody>
+              <tr><td><strong>u</strong> (właściciel)</td><td><input type="checkbox" class="chmod-chk" data-who="u" data-val="4" checked></td><td><input type="checkbox" class="chmod-chk" data-who="u" data-val="2" checked></td><td><input type="checkbox" class="chmod-chk" data-who="u" data-val="1" checked></td><td id="chU"><strong>7</strong></td></tr>
+              <tr><td><strong>g</strong> (grupa)</td><td><input type="checkbox" class="chmod-chk" data-who="g" data-val="4" checked></td><td><input type="checkbox" class="chmod-chk" data-who="g" data-val="2"></td><td><input type="checkbox" class="chmod-chk" data-who="g" data-val="1" checked></td><td id="chG"><strong>5</strong></td></tr>
+              <tr><td><strong>o</strong> (pozostali)</td><td><input type="checkbox" class="chmod-chk" data-who="o" data-val="4"></td><td><input type="checkbox" class="chmod-chk" data-who="o" data-val="2"></td><td><input type="checkbox" class="chmod-chk" data-who="o" data-val="1"></td><td id="chO"><strong>0</strong></td></tr>
+            </tbody>
+          </table>
+          <div class="lab-out-box" id="chmodOut">chmod 750 plik  →  -rwxr-x---</div>
+          <div class="chip-row" style="align-items:center;">
+            <span style="font-size:12px;font-weight:700;color:var(--muted);">umask:</span>
+            <button type="button" class="lab-chip active" data-umask="022">022</button>
+            <button type="button" class="lab-chip" data-umask="077">077</button>
+            <button type="button" class="lab-chip" data-umask="027">027</button>
+            <button type="button" class="lab-chip" data-umask="002">002</button>
+          </div>
+          <div id="umaskOut" class="ok-alert">umask 022 → Nowy plik (baza 666): <strong>644 (-rw-r--r--)</strong> | Katalog (baza 777): <strong>755 (drwxr-xr-x)</strong></div>
+          <div class="card-ex"><strong>Anatomia ls -l:</strong> <span class="ic">-r-x------</span> (prawa) · <strong style="color:var(--red);">1 (2. kolumna = HARD LINKS!)</strong> · <span class="ic">pawel</span> (właściciel) · <span class="ic">pawel</span> (grupa) · <span class="ic">579</span> (rozmiar B)</div>
+        </div>
+
+        <!-- Widget 2: Stream & Redirection Simulator -->
+        <div class="lab-card">
+          <div class="lab-head"><h3>🌊 Symulator Strumieni i Przekierowań</h3></div>
+          <div class="chip-row" id="streamBtns">
+            <button type="button" class="lab-chip active" data-st="pipe_tee_a">cmd |&amp; tee -a out.txt</button>
+            <button type="button" class="lab-chip" data-st="pipe_tee">cmd |&amp; tee out.txt</button>
+            <button type="button" class="lab-chip" data-st="gt">cmd &gt; out.txt</button>
+            <button type="button" class="lab-chip" data-st="gtgt">cmd &gt;&gt; out.txt</button>
+            <button type="button" class="lab-chip" data-st="devnull">cmd 2&gt;/dev/null</button>
+            <button type="button" class="lab-chip" data-st="toerr">echo "Błąd" &gt;&amp;2</button>
+          </div>
+          <div class="lab-out-box" id="streamCmd">$ command |&amp; tee -a output.txt</div>
+          <div class="stream-boxes">
+            <div class="stream-box"><strong>Terminal StdOut</strong><span id="stOut">Widoczne ✓</span></div>
+            <div class="stream-box"><strong>Terminal StdErr</strong><span id="stErr">Widoczne ✓</span></div>
+            <div class="stream-box"><strong>Plik output.txt</strong><span id="stFile">StdOut + StdErr DOPISANE ✓</span></div>
+          </div>
+          <div id="stNote" class="ok-alert">Operator <strong>|&amp;</strong> przekazuje StdOut i StdErr do potoku, a <strong>tee -a</strong> wypisuje na ekran i dopisuje do pliku.</div>
+        </div>
+
+        <!-- Widget 3: date Decoder -->
+        <div class="lab-card">
+          <div class="lab-head">
+            <h3>📅 Dekoder <span class="ic">date</span> (14 stycznia 2024, en_US)</h3>
+            <button type="button" class="lab-chip" id="dateResetBtn">Reset: +'%B, %D'</button>
+          </div>
+          <div class="chip-row" id="dateTokens">
+            <button type="button" class="lab-chip" data-dt="%B">%B (January)</button>
+            <button type="button" class="lab-chip" data-dt="%b">%b (Jan)</button>
+            <button type="button" class="lab-chip" data-dt="%D">%D (01/14/24)</button>
+            <button type="button" class="lab-chip" data-dt="%m">%m (01 mies.)</button>
+            <button type="button" class="lab-chip" data-dt="%M" style="border-color:var(--red);color:var(--red);">%M (MINUTY!)</button>
+            <button type="button" class="lab-chip" data-dt="%d">%d (14)</button>
+            <button type="button" class="lab-chip" data-dt="%Y">%Y (2024)</button>
+            <button type="button" class="lab-chip" data-dt="%y">%y (24)</button>
+            <button type="button" class="lab-chip" data-dt="%H:%M:%S">%H:%M:%S</button>
+            <button type="button" class="lab-chip" data-dt="%c">%c (lokalna)</button>
+          </div>
+          <div class="lab-out-box" id="dateCmdOut">$ date +'%B, %D'<br>→ January, 01/14/24</div>
+          <div id="dateWarn" class="trap-alert"><strong>⚠️ PUŁAPKA:</strong> <span class="ic">%M</span> to <strong>MINUTY</strong> (np. 05), a <span class="ic">%m</span> to <strong>MIESIĄC</strong> (01)! <span class="ic">%D</span> = <span class="ic">%m/%d/%y</span>.</div>
+        </div>
+
+        <!-- Widget 4: jobs / fg / Ctrl+Z 5-Step Simulator -->
+        <div class="lab-card">
+          <div class="lab-head"><h3>⚙️ Symulator 5 kroków: jobs / fg / Ctrl+Z</h3></div>
+          <div class="chip-row" id="jobSteps">
+            <button type="button" class="lab-chip" data-js="1">1. ./prog &amp;</button>
+            <button type="button" class="lab-chip" data-js="2">2. ./prog2 &amp;</button>
+            <button type="button" class="lab-chip" data-js="3">3. fg</button>
+            <button type="button" class="lab-chip" data-js="4">4. Ctrl+Z</button>
+            <button type="button" class="lab-chip active" data-js="5">5. jobs</button>
+          </div>
+          <div class="lab-out-box" id="jobTermOut">[1]-  Running                 ./prog &amp;<br>[2]+  Stopped                 ./prog2</div>
+          <div id="jobExplain" class="ok-alert"><strong>Krok 5 (jobs):</strong> <span class="ic">fg</span> zabrało na 1. plan ostatnie zadanie (<span class="ic">./prog2</span>), a <span class="ic">Ctrl+Z</span> je zatrzymało. Znak <span class="ic">+</span> jest na bieżącym (<span class="ic">[2]+ Stopped</span> bez <span class="ic">&amp;</span>), a <span class="ic">[1]- Running ./prog &amp;</span> dalej działa w tle.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ROZDZIAŁ 03–06: KOMENDY (RENDEROWANE Z CZYSTYCH DANYCH)               -->
+    <!-- ===================================================================== -->
+    <section id="pliki" class="sec-block" style="--sec-accent: #0071e3;">
+      <div class="sec-banner">
+        <div class="sec-banner-left">
+          <div class="sec-squircle g-blue"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg></div>
+          <div>
+            <div class="sec-eyebrow">ROZDZIAŁ 03 · SYSTEM PLIKÓW</div>
+            <h2 class="sec-title">Pliki, Katalogi, Linki, Uprawnienia i Data</h2>
+            <p class="sec-desc">Tworzenie, dowiązania twarde/symboliczne, prawa dostępu, wyszukiwanie plików i formatowanie daty.</p>
+          </div>
+        </div>
+        <span class="sec-count-pill">13 kart</span>
+      </div>
+      <div id="secPlikiGrid" class="cards-grid"></div>
+    </section>
+
+    <section id="tekst" class="sec-block" style="--sec-accent: #af52de;">
+      <div class="sec-banner">
+        <div class="sec-banner-left">
+          <div class="sec-squircle g-purple"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="16" y2="12"></line><line x1="4" y1="18" x2="12" y2="18"></line></svg></div>
+          <div>
+            <div class="sec-eyebrow">ROZDZIAŁ 04 · FILTROWANIE I STRUMIENIE</div>
+            <h2 class="sec-title">Przetwarzanie Tekstu, Potoki i Regex</h2>
+            <p class="sec-desc">Przekierowania, grep/PCRE, head/tail, tr, cut, sort/uniq/wc, sed i awk.</p>
+          </div>
+        </div>
+        <span class="sec-count-pill">8 kart</span>
+      </div>
+      <div id="secTekstGrid" class="cards-grid"></div>
+    </section>
+
+    <section id="procesy" class="sec-block" style="--sec-accent: #34c759;">
+      <div class="sec-banner">
+        <div class="sec-banner-left">
+          <div class="sec-squircle g-green"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect></svg></div>
+          <div>
+            <div class="sec-eyebrow">ROZDZIAŁ 05 · ADMINISTRACJA</div>
+            <h2 class="sec-title">Procesy, Zadania w Tle, Sygnały, Pamięć i SSH</h2>
+            <p class="sec-desc">ps, RAM (RSS/VSZ/free), nice/renice, job control, kill/pidof, screen, ulimit i klucze SSH.</p>
+          </div>
+        </div>
+        <span class="sec-count-pill">8 kart</span>
+      </div>
+      <div id="secProcesyGrid" class="cards-grid"></div>
+    </section>
+
+    <section id="bash" class="sec-block" style="--sec-accent: #ff9500;">
+      <div class="sec-banner">
+        <div class="sec-banner-left">
+          <div class="sec-squircle g-amber"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg></div>
+          <div>
+            <div class="sec-eyebrow">ROZDZIAŁ 06 · POWŁOKA BASH</div>
+            <h2 class="sec-title">Skrypty Bash, Zmienne, Warunki, Debug i Trap</h2>
+            <p class="sec-desc">Zmienne specjalne, PS1, podstawienia, arytmetyka, operatory testowe, set -vx i obsługa sygnałów.</p>
+          </div>
+        </div>
+        <span class="sec-count-pill">6 kart</span>
+      </div>
+      <div id="secBashGrid" class="cards-grid"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ROZDZIAŁ 07: JAK CZYTAĆ SKRYPTY BASH (7 MAKIET MACOS TERMINAL)        -->
+    <!-- ===================================================================== -->
+    <section id="skrypty" class="sec-block" style="--sec-accent: #14b8a6;">
+      <div class="sec-banner">
+        <div class="sec-banner-left">
+          <div class="sec-squircle g-teal"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></div>
+          <div>
+            <div class="sec-eyebrow">ROZDZIAŁ 07 · ANALIZA KODU POD ABCD</div>
+            <h2 class="sec-title">Jak Czytać Skrypty Bash (bez pisania)</h2>
+            <p class="sec-desc">5-krokowy algorytm w 45 sekund, słownik konstrukcji oraz 7 rozebranych skryptów w makietach Terminal.</p>
+          </div>
+        </div>
+        <span class="sec-count-pill">7 skryptów</span>
+      </div>
+
+      <div class="cards-grid-2" style="margin-bottom:18px;">
+        <div class="bento-panel">
+          <h3>⚡ 5-krokowy algorytm czytania skryptu w 45 s</h3>
+          <ol style="margin:0;padding-left:18px;font-size:13.5px;display:flex;flex-direction:column;gap:6px;">
+            <li><strong>Wejście:</strong> Sprawdź <span class="ic">$1</span>, <span class="ic">$2</span>, <span class="ic">$@</span> (argumenty) i <span class="ic">$#</span> (ich liczbę).</li>
+            <li><strong>Sygnały i pliki:</strong> Zobacz <span class="ic">trap</span> (<span class="ic">""</span> = ignoruje!) oraz <span class="ic">&gt;</span> (nadpisuje) vs <span class="ic">&gt;&gt;</span> (dopisuje).</li>
+            <li><strong>Pętla:</strong> Ustal warunek stopu (<span class="ic">-lt 5</span> kończy z 5; <span class="ic">while :</span> lub <span class="ic">while true</span> = nieskończona).</li>
+            <li><strong>Porównania:</strong> Sprawdź czy nie pomylono <span class="ic">-eq</span> (LICZBY) z <span class="ic">==</span> (NAPISY/wzorce)!</li>
+            <li><strong>Symulacja:</strong> Prześledź 1–2 iteracje ręcznie i sprawdź, co wypisuje <span class="ic">echo</span> / <span class="ic">printf</span>.</li>
+          </ol>
+        </div>
+        <div class="bento-panel">
+          <h3>📖 Słownik szybkiego czytania + Operatory</h3>
+          <div style="font-size:13px;display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <div><span class="ic">#!/bin/bash</span> — shebang (Bash)</div>
+            <div><span class="ic">while :</span> — pętla nieskończona</div>
+            <div><span class="ic">IFS= read -r</span> — czytaj linię bezpiecznie</div>
+            <div><span class="ic">shift</span> — przesuń <span class="ic">$2→$1</span></div>
+            <div><span class="ic">&gt;&amp;2</span> — wypisz na StdErr</div>
+            <div><span class="ic">|| continue</span> — pomiń przy błędzie</div>
+            <div><strong>Liczby:</strong> <span class="ic">-eq -ne -lt -le -gt -ge</span></div>
+            <div><strong>Napisy/Pliki:</strong> <span class="ic">== != -z -n -e -f -d</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="scriptsGrid" class="cards-grid-2"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ROZDZIAŁ 08: EDYTORY VIM I NANO                                       -->
+    <!-- ===================================================================== -->
+    <section id="edytory" class="sec-block" style="--sec-accent: #64748b;">
+      <div class="sec-banner">
+        <div class="sec-banner-left">
+          <div class="sec-squircle g-slate"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"></rect><line x1="6" y1="10" x2="6.01" y2="10"></line><line x1="10" y1="10" x2="10.01" y2="10"></line><line x1="14" y1="10" x2="14.01" y2="10"></line><line x1="18" y1="10" x2="18.01" y2="10"></line></svg></div>
+          <div>
+            <div class="sec-eyebrow">ROZDZIAŁ 08 · SKRÓTY KLAWISZOWE</div>
+            <h2 class="sec-title">Edytory Vim i Nano</h2>
+            <p class="sec-desc">Najważniejsze skróty, wychodzenie, wyszukiwanie i zamiana tekstu w obu edytorach.</p>
+          </div>
+        </div>
+        <span class="sec-count-pill">2 edytory</span>
+      </div>
+
+      <div class="cards-grid-2">
+        <article class="apple-card searchable-item" data-id="cmd-vim">
+          <div class="card-top"><span class="cmd-pill">Vim (trybowy: Normal / Insert)</span></div>
+          <div class="card-desc">
+            • Otwarcie w 4. linii: <span class="ic">vim +4 plik.txt</span> | Numeracja: <span class="ic">:set number</span><br>
+            • Wyjście z zapisem: <kbd>:wq</kbd> <kbd>:x</kbd> <kbd>ZZ</kbd> | Bez zapisu: <kbd>:q!</kbd><br>
+            • Pisanie: <kbd>i</kbd> przed, <kbd>a</kbd> za kursorem, <kbd>o</kbd> nowa linia poniżej, <kbd>Esc</kbd> tryb normalny.<br>
+            • Edycja: <kbd>u</kbd> undo, <kbd>Ctrl+r</kbd> redo, <kbd>v</kbd> zaznacz, <kbd>V</kbd> cała linia, <kbd>y</kbd>/<kbd>yy</kbd> kopiuj, <kbd>d</kbd> wytnij/usuń, <kbd>p</kbd> wklej po, <kbd>P</kbd> przed.<br>
+            • Ruch: <kbd>h</kbd><kbd>j</kbd><kbd>k</kbd><kbd>l</kbd>, <kbd>Shift+G</kbd> początek ostatniej linii, <kbd>Home</kbd>/<kbd>End</kbd>.<br>
+            • Zamiana: <span class="ic">:s/co/na/opcje</span> (1 linia), <span class="ic">:%s/co/na/gic</span> (cały plik: <strong>g</strong> wszystkie, <strong>i</strong> ignoruj wielkość, <strong>c</strong> potwierdzaj).
+          </div>
+          <div class="card-bottom"><span class="sr-tags">vim :wq :x ZZ :q! :set number +4 shift+g undo redo yy %s/gic editor</span><span class="inspect-link">Inspektor →</span></div>
+        </article>
+
+        <article class="apple-card searchable-item" data-id="cmd-nano">
+          <div class="card-top"><span class="cmd-pill">Nano (skróty Ctrl+...)</span></div>
+          <div class="card-desc">
+            • Zapis i wyjście: <kbd>Ctrl+O</kbd> zapisz, <kbd>Ctrl+X</kbd> wyjdź, <kbd>Ctrl+S</kbd> szybki zapis.<br>
+            • Szukaj i zamień: <kbd>Ctrl+W</kbd> szukaj, <kbd>Ctrl+\</kbd> (lub <kbd>Ctrl+W</kbd> potem <kbd>Ctrl+R</kbd>) zamień, <kbd>Ctrl+Q</kbd> szukaj wstecz.<br>
+            • Zaznacz/kopiuj: <kbd>Ctrl+6</kbd> / <kbd>Ctrl+Shift+6</kbd> zaznaczanie, <kbd>Ctrl+K</kbd> wytnij, <kbd>Ctrl+U</kbd> wklej.<br>
+            • Nawigacja: <kbd>Ctrl+V</kbd> / <kbd>Ctrl+End</kbd> koniec pliku / strona w dół, <kbd>Ctrl+Y</kbd> strona w górę, <kbd>Ctrl+A</kbd> początek linii.<br>
+            • Inne: <kbd>Ctrl+C</kbd> anuluj / numer linii, <kbd>Ctrl+T</kbd> pisownia, <kbd>Ctrl+P</kbd> poprzednia linia, <kbd>Ctrl+M</kbd> Enter, <kbd>Ctrl+B</kbd> znak w lewo, <kbd>Ctrl+E</kbd> redo.
+          </div>
+          <div class="card-bottom"><span class="sr-tags">nano ctrl+o ctrl+x ctrl+w ctrl+\ ctrl+r ctrl+6 ctrl+k ctrl+u ctrl+v ctrl+y ctrl+a ctrl+c ctrl+t</span><span class="inspect-link">Inspektor →</span></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ROZDZIAŁ 09: PLIK PRZYKŁADOWYCH ZADAŃ (43 KOMPLETNE ZADANIA)          -->
+    <!-- ===================================================================== -->
+    <section id="przykladowe-zadania" class="sec-block" style="--sec-accent: #f43f5e;">
+      <div class="sec-banner">
+        <div class="sec-banner-left">
+          <div class="sec-squircle g-rose"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></div>
+          <div>
+            <div class="sec-eyebrow">ROZDZIAŁ 09 · ZBIÓR ROZWIĄZAŃ</div>
+            <h2 class="sec-title">Plik przykładowych zadań</h2>
+            <p class="sec-desc">Wszystkie 43 zadania rozwinięte w DOM (pełna zgodność z Ctrl+F) z kluczem odpowiedzi i krótkim wyjaśnieniem.</p>
+          </div>
+        </div>
+        <span class="sec-count-pill">43 zadania</span>
+      </div>
+
+      <div id="exCatFilters" class="cat-filters">
+        <button type="button" class="cat-pill active" data-cat="all">Wszystkie (43)</button>
+        <button type="button" class="cat-pill" data-cat="I">I. Pliki i uprawnienia (1–10)</button>
+        <button type="button" class="cat-pill" data-cat="II">II. Tekst i strumienie (11–22)</button>
+        <button type="button" class="cat-pill" data-cat="III">III. Procesy i administracja (23–32)</button>
+        <button type="button" class="cat-pill" data-cat="IV">IV. Skrypty Bash i sygnały (33–43)</button>
+      </div>
+
+      <div id="exercisesGrid" class="cards-grid-2"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ROZDZIAŁ 10: KOMPENDIUM MISTRZOWSKIE UNIX/LINUX (PRO)                 -->
+    <!-- ===================================================================== -->
+    <section id="kompendium-pro" class="sec-block" style="--sec-accent: #4f46e5;">
+      <div class="pro-banner">
+        <div class="pro-banner-left">
+          <div class="sec-squircle g-pro" style="border:1px solid rgba(255,255,255,0.22);">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+          </div>
+          <div>
+            <div class="pro-eyebrow">🏆 ROZDZIAŁ 10 · ODDZIELNY KATALOG PRO</div>
+            <h2 class="pro-title">Kompendium Mistrzowskie Unix/Linux</h2>
+            <p class="pro-desc">Zaawansowane fundamenty systemu, mechanika powłoki Bash i gotowe wzorce do zadań wykraczających poza podstawy.</p>
+          </div>
+        </div>
+        <span class="pro-pill-count">8 modułów PRO</span>
+      </div>
+      <div id="proGrid" class="cards-grid-2"></div>
+    </section>
+
+    <div id="emptyState" class="empty-state hidden">
+      <h3 style="margin:0 0 8px;">Brak pasujących wyników</h3>
+      <p style="margin:0 0 16px;color:var(--muted);">Naciśnij <kbd>ESC</kbd> lub kliknij poniżej, aby przywrócić pełną stronę dla <strong>Ctrl+F</strong>.</p>
+      <button type="button" id="emptyResetBtn" class="btn-pill">Przywróć wszystkie pozycje</button>
+    </div>
+  </main>
+
+  <footer>
+    Unix Store · 25 min — Kompletna, samowystarczalna ściąga Unix/Linux (Bash) działająca w 100% offline. Wciśnij <kbd>/</kbd> aby szukać lub <kbd>ESC</kbd> aby wyczyścić filtr.
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- APPLE SHEET MODAL (INSPEKTOR)                                           -->
+  <!-- ======================================================================= -->
+  <div id="inspectorModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <div id="modalCat" class="modal-cat">Kategoria</div>
+          <h3 id="modalTitle" class="modal-title">Komenda</h3>
+        </div>
+        <button id="modalCloseBtn" type="button" class="modal-close" aria-label="Zamknij">×</button>
+      </div>
+      <div id="modalHuman" class="modal-human"></div>
+      <div id="modalFlagsWrap">
+        <table class="modal-table"><tbody id="modalFlagsBody"></tbody></table>
+      </div>
+      <div class="mac-term">
+        <div class="mac-term-bar">
+          <span class="t-dot td-r"></span><span class="t-dot td-y"></span><span class="t-dot td-g"></span>
+          <span>bash — przykład z komentarzami</span>
+          <button id="modalCopyBtn" type="button" class="copy-btn">📋 Kopiuj</button>
+        </div>
+        <pre id="modalCode" class="mac-term-body"></pre>
+      </div>
+      <div class="ex-grid-modal">
+        <div class="ex-box-m"><strong>Wejście / Kontekst</strong><span id="modalExIn"></span></div>
+        <div class="ex-box-m"><strong>Wynik</strong><span id="modalExOut"></span></div>
+      </div>
+      <div class="ok-alert"><strong>Dlaczego tak działa?</strong> <span id="modalExWhy"></span></div>
+      <div id="modalTrapWrap" class="trap-alert hidden"><strong>⚠️ Pułapka ABCD:</strong> <span id="modalTrapText"></span></div>
+      <div id="modalRelWrap" class="hidden">
+        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">Powiązane tematy (kliknij, aby przełączyć):</div>
+        <div id="modalRelChips" class="chip-row"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         SAFE HTML ESCAPER
+         ===================================================================== */
+      function escHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /* =====================================================================
+         DATA: 18 TRAPS (ROZDZIAŁ 01)
+         ===================================================================== */
+      var TRAPS = [
+        { id: 't1', cmd: 'awk: niezresetowana zmienna AGE', desc: 'Zmienne w awk NIE zerują się między liniami! Gdy wiersz z M ustawi AGE=18, kolejny wiersz z W też spełnia (AGE>=18) i zostaje wypisany.', ex: 'Jack (18,M) -> Rachel (33,W) TEŻ wypisana!', tags: 'awk zmienna age reset pułapka trap' },
+        { id: 't2', cmd: 'uniq bez sort', desc: 'uniq usuwa TYLKO sąsiadujące duplikaty. Przy 5 naprzemiennych liniach (A,B,A,B,A): uniq | wc -l = 5, a sort | uniq | wc -l = 2.', ex: 'X=5 (bez sort), Y=2 (z sort)', tags: 'uniq sort wc -l duplikaty' },
+        { id: 't3', cmd: 'head -3 | tail -4 (na 6 liniach)', desc: 'head -3 zostawia linie 1–3. Następnie tail -4 dostaje tylko 3 linie, więc wypisuje wszystkie te 3 linie (1–3)!', ex: 'Wynik: linie 1, 2, 3 (Jack, John, Rachel)', tags: 'head tail potok linie' },
+        { id: 't4', cmd: '[[ "$file" -eq *.$EXT ]]', desc: 'Operator -eq służy WYŁĄCZNIE do liczb! Dla wzorca napisowego *.$EXT warunek jest fałszywy (powinno być ==).', ex: 'Wynik: Skipping dla każdego pliku', tags: '-eq == bash warunek liczby napisy' },
+        { id: 't5', cmd: 'trap podmieniający sam siebie', desc: 'Jeśli sigint_handler() wykonuje tylko trap "exit 1" SIGINT, to 1. Ctrl+C NIE kończy skryptu — tylko podmienia trap i pętla trwa dalej.', ex: 'Dopiero 2. Ctrl+C kończy skrypt z kodem 1', tags: 'trap sigint ctrl+c handler pętla' },
+        { id: 't6', cmd: 'trap "" SIGINT + >>', desc: 'Pusty napis "" w trap IGNORUJE sygnał Ctrl+C (skrypt się nie kończy), a >> DOPISUJE rekordy na końcu pliku (nie nadpisuje).', ex: 'Dopisuje co ~1s; Ctrl+C nie kończy', tags: 'trap ignoruje sigint >> dopisuje' },
+        { id: 't7', cmd: 'jobs po ./prog &, ./prog2 &, fg, ^Z', desc: 'fg przenosi ostatnie zadanie (./prog2) na 1. plan, a Ctrl+Z je zatrzymuje. Znak + trafia na bieżące, a & znika przy Stopped.', ex: '[1]- Running ./prog & | [2]+ Stopped ./prog2', tags: 'jobs fg bg ctrl+z running stopped' },
+        { id: 't8', cmd: 'find ... | xargs rm (spacje)', desc: 'Domyślnie xargs dzieli nazwy po białych znakach (spacje/nowe linie psują nazwy). Poprawne rozwiązanie: separator NUL.', ex: 'find . -type f -name "*.log" -print0 | xargs -0 rm', tags: 'find xargs print0 -0 spacje białe znaki' },
+        { id: 't9', cmd: 'command |& tee -a output.txt', desc: '|& przekazuje StdOut I StdErr do potoku. tee -a wypisuje je w terminalu ORAZ dopisuje (-a) do pliku.', ex: 'StdOut + StdErr w terminalu i dopisane do pliku', tags: '|& tee -a stdout stderr dopisane' },
+        { id: 't10', cmd: 'date: %M vs %m', desc: '%M to MINUTY (00–59), a %m to MIESIĄC (01–12)! %B = pełna nazwa miesiąca, %D = %m/%d/%y.', ex: "date +'%B, %D' -> January, 01/14/24", tags: 'date %M %m %B %D miesiąc minuty' },
+        { id: 't11', cmd: 'pwd vs pwd -P', desc: 'pwd pokazuje ścieżkę logiczną (z nazwą dowiązania symbolicznego), a pwd -P ścieżkę fizyczną (rozwiązuje symlinki).', ex: 'logical path vs physical path', tags: 'pwd -P logical physical symlink' },
+        { id: 't12', cmd: 'file: hardlink vs symlink (ELF)', desc: 'file bada liczby magiczne z bazy magic(5), NIE rozszerzenie ani bit x. Hardlink = ten sam inode (ELF), symlink = symbolic link (chyba że -L).', ex: 'mystery: ELF | hardlink: ELF | symlink: symbolic link', tags: 'file magic(5) elf hardlink symlink inode' },
+        { id: 't13', cmd: 'nice vs renice', desc: 'nice uruchamia NOWY proces z wybranym priorytetem, natomiast renice zmienia priorytet JUŻ DZIAŁAJĄCEGO procesu.', ex: 'Zmiana działającego procesu -> renice', tags: 'nice renice priorytet proces' },
+        { id: 't14', cmd: 'ls -l: 2. kolumna', desc: 'Druga kolumna w wyniku ls -l to liczba dowiązań twardych (Number of hard links), NIE rozmiar w bajtach ani inode.', ex: '-r-x------ 1 pawel ... -> 1 hard link', tags: 'ls -l kolumna hard links dowiązania' },
+        { id: 't15', cmd: 'set -v vs set -x vs set -vx', desc: 'set -v wypisuje surowe linie przed rozwinięciem; set -x po rozwinięciu (z +); set -vx obie formy (NIE wykonuje linii 2 razy!).', ex: 'Debugowanie skryptów Bash', tags: 'set -v -x -vx debugowanie' },
+        { id: 't16', cmd: 'ulimit: soft vs hard', desc: 'Działa tylko dla bieżącej powłoki i procesów potomnych (NIE globalnie). Limit twardy (-H) zwiększy tylko root. Samo ulimit -u obniża oba!', ex: 'Używaj ulimit -Su do zmiany tylko miękkiego', tags: 'ulimit soft hard root procesy' },
+        { id: 't17', cmd: 'ssh-copy-id (klucz publiczny)', desc: 'Przesyła KLUCZ PUBLICZNY (.pub) na serwer i dopisuje go do ~/.ssh/authorized_keys. NIGDY nie kopiuje prywatnego id_rsa!', ex: 'authorized_keys na zdalnym serwerze', tags: 'ssh-copy-id klucz publiczny authorized_keys' },
+        { id: 't18', cmd: 'while [ $x -lt 5 ]; x=$((x+1))', desc: 'Gdy x=4, warunek 4 < 5 jest prawdziwy, więc pętla zwiększa x do 5 i dopiero wtedy kończy.', ex: 'Wynik: X=5 (nie 4 ani 6!)', tags: 'while -lt 5 pętla x=5' }
+      ];
+
+      /* =====================================================================
+         DATA: COMMAND CARDS (ROZDZIAŁY 03–06)
+         ===================================================================== */
+      var CARDS_PLIKI = [
+        { id: 'cmd-touch', cmd: 'touch plik', desc: 'Tworzy nowy pusty plik (lub aktualizuje znacznik czasu istniejącego).', ex: 'touch raport.txt', tags: 'touch pusty plik empty file' },
+        { id: 'cmd-mkdir', cmd: 'mkdir -p / rmdir / rm', desc: 'mkdir -p tworzy katalogi wraz z nadrzędnymi (bez błędu jeśli istnieją). rmdir usuwa pusty katalog; rm -rf usuwa rekurencyjnie.', ex: 'mkdir -p a/{b,c,d}', tags: 'mkdir rmdir rm katalogi' },
+        { id: 'cmd-ls', cmd: 'ls -l / ls -lah / ls -ld', desc: 'Długi format: 1. typ+prawa, 2. HARD LINKS, 3. właściciel, 4. grupa, 5. rozmiar, 6. data, 7. nazwa. -d pokazuje sam katalog.', ex: 'ls -ld a | cut -f 2 -d" "', tags: 'ls -l -lah -ld hard links kolumny' },
+        { id: 'cmd-pwd', cmd: 'pwd vs pwd -P', desc: 'pwd wypisuje ścieżkę logiczną (z symlinkami), pwd -P wypisuje ścieżkę fizyczną (rozwiązuje dowiązania symboliczne).', ex: 'pwd -> /a/link | pwd -P -> /a/real', tags: 'pwd -P logical physical path' },
+        { id: 'cmd-file', cmd: 'file / file -L / --mime-type', desc: 'Rozpoznaje typ pliku po zawartości (liczby magiczne z magic(5)). Hardlink = ten sam typ; symlink = "symbolic link" (bez -L).', ex: 'file -b --mime-type img.jpg -> image/jpeg', tags: 'file magic(5) mime-type elf symlink hardlink' },
+        { id: 'cmd-ln', cmd: 'ln vs ln -s / ln -sf', desc: 'ln tworzy dowiązanie twarde (ten sam inode). ln -s tworzy dowiązanie symboliczne (wskaźnik na ścieżkę).', ex: 'Pętla: ln -sf `pwd`/a a/b/link', tags: 'ln symlink hardlink dowiązanie pętla' },
+        { id: 'cmd-chmod', cmd: 'chmod (ósemkowo i symbolicznie)', desc: '4=r, 2=w, 1=x (np. 3=wx, 5=rx, 6=rw, 7=rwx). Symbolicznie: u/g/o/a oraz +/-/=.', ex: 'chmod +x skrypt.sh | chmod 000 ~ | chmod u-rwx ~', tags: 'chmod uprawnienia permissions rwx 750 644 000' },
+        { id: 'cmd-umask', cmd: 'umask', desc: 'Maska ODBIERAJĄCA uprawnienia nowym plikom (baza 666) i katalogom (baza 777).', ex: 'umask 077 -> plik 600 (-rw-------), kat. 700', tags: 'umask maska domyślne uprawnienia 077 022' },
+        { id: 'cmd-chgrp', cmd: 'chgrp / chown / groups / id / sgid', desc: 'groups/id sprawdzają wspólne grupy. chgrp zmienia grupę. Bit sgid (chmod g+s) na katalogu: nowe pliki dziedziczą grupę katalogu.', ex: 'chgrp grupa ~/s && chmod g+s ~/s', tags: 'chgrp chown groups id sgid grupa' },
+        { id: 'cmd-basename', cmd: 'basename ścieżka [sufiks]', desc: 'Usuwa ścieżkę katalogu i zwraca samą nazwę pliku / ostatni komponent. Drugi argument ucina sufiks.', ex: 'basename /home/alice/report.txt .txt -> report', tags: 'basename nazwa pliku sufiks ścieżka' },
+        { id: 'cmd-find', cmd: 'find ... -exec / -print0 | xargs -0', desc: 'Szuka plików: -type f, -name "*.txt", -maxdepth 1, -mmin -2. Przy spacjach użyj -print0 | xargs -0.', ex: 'find . -type f -name "*.txt" -exec basename {} .txt \\;', tags: 'find xargs print0 -0 -exec -mmin' },
+        { id: 'cmd-date', cmd: 'date +FORMAT', desc: '%B pełny miesiąc (January), %b skrót (Jan), %D = %m/%d/%y, %Y/%y rok, %m miesiąc, %M MINUTY, %s.%N sekundy+ns.', ex: "date +'%B, %D' -> January, 01/14/24", tags: 'date %B %D %m %M czas format' },
+        { id: 'cmd-extra-files', cmd: 'dd / diff / who / scp / unzip / curl', desc: 'dd kopiuje bajty (conv=notrunc). diff porównuje pliki. who = zalogowani. scp -P port kopiuje po SSH. unzip -l/-d. curl -T/-F.', ex: 'scp -P 2222 -r ~/obrazy user@host:~/', tags: 'dd diff who scp unzip curl' }
+      ];
+
+      var CARDS_TEKST = [
+        { id: 'cmd-tee', cmd: '> / >> / >&2 / 2>/dev/null / |& / tee -a', desc: '> nadpisuje, >> dopisuje, >&2 na StdErr, 2>/dev/null ukrywa błędy. |& przekazuje StdOut+StdErr; tee -a ekran+dopisz.', ex: 'command |& tee -a output.txt', tags: 'przekierowania tee stdout stderr |& >>' },
+        { id: 'cmd-grep', cmd: 'grep -i -v -iv -q -x -P', desc: '-i ignoruj wielkość, -v odwróć (bez wzorca), -q cicho (kod wyjścia), -x cała linia, -P Perl regex (\\d, \\w, lookahead (?=...)).', ex: "grep -P '^abc(?=\\d{3}xyz$)' dane.txt", tags: 'grep -iv -P pcre regex lookahead' },
+        { id: 'cmd-headtail', cmd: 'head -n / tail -n / tail -f', desc: 'head -n wypisuje pierwsze n linii, tail -n ostatnie n linii, tail -f śledzi dopisywanie na żywo.', ex: 'cat 6_linii | head -3 | tail -4 -> linie 1–3', tags: 'head tail -f linie' },
+        { id: 'cmd-tr', cmd: 'tr / tr -s', desc: 'Zamienia znaki 1-do-1 (np. przecinki na dwukropki). tr -s ściska powtarzające się znaki (np. wiele spacji w jedną).', ex: "cat data.csv | tr ',' ':'", tags: 'tr zamiana znaków -s' },
+        { id: 'cmd-cut', cmd: 'cut -d"SEP" -fKOLUMNY', desc: 'Wycina kolumny tekstu (numeracja od 1!) według separatora -d.', ex: 'cut -d":" -f2,4 -> 2. i 4. kolumna', tags: 'cut -d -f kolumny pola' },
+        { id: 'cmd-uniq', cmd: 'sort / uniq / wc -l / cat / tac', desc: 'wc -l liczy linie; tac wypisuje od końca; uniq usuwa TYLKO sąsiadujące duplikaty — najpierw użyj sort!', ex: 'cat plik | sort | uniq | wc -l', tags: 'sort uniq wc -l cat tac duplikaty' },
+        { id: 'cmd-sed', cmd: 'sed ADRES s/co/na/FLAGA', desc: '2~2 = linie parzyste (2,4..), 1~2 = nieparzyste. Flaga 2 = tylko 2. wystąpienie w linii; g = wszystkie. -r/-E = grupy \\1 \\2 \\3. -i "1d" usuwa 1. linię.', ex: "sed '2~2 s/unix/Windows/2' plik.txt", tags: 'sed 2~2 -r grupy zamiana -i' },
+        { id: 'cmd-awk', cmd: 'awk -F"SEP" \'/wzor/ {akcja}\'', desc: '$0 cała linia, $1..$n kolumny, NF liczba pól, NR numer linii. length(), substr($2,1,3), printf. Zmienne NIE zerują się między liniami!', ex: 'awk \'{if(length($1)>=3 && NF==3) print substr($2,1,3)"-"NR":"$3}\'', tags: 'awk -F NF NR substr length printf' }
+      ];
+
+      var CARDS_PROCESY = [
+        { id: 'cmd-ps', cmd: 'ps -a / -aux / -u / ps x -L', desc: 'ps -a procesy użytkowników w terminalu; -aux wszystkie; -u/-U konkretnego usera; ps x -L wątki (kolumna LWP/NLWP). PID i PPID.', ex: 'ps x -L --no-headers | wc -l', tags: 'ps pid ppid lwp wątki procesy' },
+        { id: 'cmd-mem', cmd: 'RSS vs VSZ / free -h / loadavg', desc: 'RSS = faktycznie zajęty RAM; VSZ = cała dostępna pamięć wirtualna. free -h = zajęta/wolna pamięć RAM. /proc/loadavg = obciążenie 1/5/15 min.', ex: 'free -h', tags: 'ram pamięć rss vsz free -h loadavg' },
+        { id: 'cmd-nice', cmd: 'nice vs renice', desc: 'nice uruchamia NOWY proces ze zmienionym priorytetem. renice zmienia priorytet JUŻ DZIAŁAJĄCEGO procesu.', ex: 'renice +5 -p 1234', tags: 'nice renice priorytet priority' },
+        { id: 'cmd-jobs', cmd: '& / Ctrl+Z / fg / bg / jobs / wait', desc: '& uruchamia w tle i od razu zwraca prompt. Ctrl+Z zatrzymuje (Stopped). fg = na 1. plan; bg = wznów w tle; wait = czekaj na procesy w tle.', ex: './prog & -> fg -> Ctrl+Z -> bg -> jobs', tags: 'jobs fg bg & ctrl+z wait background' },
+        { id: 'cmd-kill', cmd: 'pidof / kill -n NR PID', desc: 'pidof zwraca PID po nazwie. kill wysyła sygnał (domyślnie 15 SIGTERM). 2=SIGINT, 9=SIGKILL, 11=SIGSEGV, 15=SIGTERM, SIGSTOP/SIGCONT.', ex: 'kill -n 11 11 (SIGSEGV do PID 11)', tags: 'pidof kill sigsegv sigterm sigkill sigint sygnały' },
+        { id: 'cmd-screen', cmd: 'screen (detach & caption)', desc: 'Po odłączeniu (detach) sesja NADAL DZIAŁA w tle. Pasek okien w ~/.screenrc: caption always oraz caption string "%w".', ex: 'caption always / caption string "%w"', tags: 'screen detach background caption %w' },
+        { id: 'cmd-ulimit', cmd: 'ulimit -u / -Su / -Hu', desc: 'Limity zasobów dla bieżącej powłoki i potomnych (NIE globalnie). -S = miękki, -H = twardy (zwiększy tylko root). Przekroczenie: fork: retry.', ex: 'ulimit -Su 12', tags: 'ulimit soft hard fork retry procesy' },
+        { id: 'cmd-ssh', cmd: 'ssh-keygen / ssh-copy-id', desc: 'ssh-keygen generuje parę kluczy. ssh-copy-id wysyła KLUCZ PUBLICZNY na serwer do ~/.ssh/authorized_keys (challenge-response, bez hasła).', ex: 'ssh-copy-id user@lab.kis.agh.edu.pl', tags: 'ssh ssh-keygen ssh-copy-id authorized_keys klucz' }
+      ];
+
+      var CARDS_BASH = [
+        { id: 'cmd-vars', cmd: '$? / $# / $@ / $* / $0 / $1 / $!', desc: '$? kod wyjścia ostatniej komendy (0=OK); $# liczba argumentów; $@/$* wszystkie argumenty; $0 nazwa skryptu; $! PID ostatniego zadania w tle.', ex: './test.bash a b -> $@="a b", $#=2', tags: 'zmienne specjalne $? $# $@ $0 $! exit code' },
+        { id: 'cmd-ps1', cmd: 'PS1 (znak zachęty / prompt)', desc: 'Zmienna środowiskowa określająca wygląd głównego promptu Bash. \\w = aktualny katalog, \\j = liczba zadań/procesów w tle.', ex: 'PS1="\\w \\j "', tags: 'PS1 prompt znak zachęty \\w \\j' },
+        { id: 'cmd-subst', cmd: '$(cmd) / $((...)) / bc -l / alias / shift', desc: '$(cmd) podstawia wynik polecenia; $((x+1)) arytmetyka całkowita; bc -l ułamki; alias skraca komendę; shift przesuwa $2->$1.', ex: 'echo "2.2*9" | bc -l -> 19.8', tags: 'command substitution arytmetyka bc alias shift' },
+        { id: 'cmd-if', cmd: 'while / for / if [ ] / operatory', desc: 'Liczby: -eq -ne -lt -le -gt -ge. Napisy: == = != -z -n. Pliki: -e -f -d. while : lub while true = pętla nieskończona.', ex: 'if [ $a -lt $b ] && [ $b -gt 0 ]; then echo YES; fi', tags: 'while for if -lt -gt -eq == -z operatory' },
+        { id: 'cmd-setvx', cmd: 'set -v / set -x / set -vx', desc: 'set -v wypisuje surowe linie przed rozwinięciem; set -x tuż przed wykonaniem po rozwinięciu (ze znakiem +); set -vx obie formy.', ex: 'set -vx (nie wykonuje linii 2 razy!)', tags: 'set -v -x -vx debugowanie trace verbose' },
+        { id: 'cmd-trap', cmd: 'trap "cmd" SYGNAŁ', desc: 'Obsługa sygnałów w skryptach. Bez argumentów: pokazuje aktywne pułapki. trap "" SIGINT = ignoruje Ctrl+C.', ex: 'trap "echo Koniec" SIGTERM', tags: 'trap sigint sigterm sygnały ctrl+c' }
+      ];
+
+      /* =====================================================================
+         DATA: 7 DISSECTED SCRIPTS (ROZDZIAŁ 07)
+         ===================================================================== */
+      var SCRIPTS = [
+        { id: 'scr-1', title: '1. test.bash ($@ i $#)', file: './test.bash arg1 arg2', code: '#!/bin/bash\necho "X: $@"   # wszystkie argumenty: arg1 arg2\necho "Y: $#"   # liczba argumentów: 2 (bez $0!)', ans: 'X: arg1 arg2 | Y: 2', why: '$# nie liczy nazwy skryptu ($0), tylko przekazane parametry.' },
+        { id: 'scr-2', title: '2. Pętla while [ $x -lt 5 ]', file: 'while_loop.sh', code: '#!/bin/bash\nx=0\nwhile [ $x -lt 5 ]; do\n  x=$(($x+1))  # 0->1->2->3->4->5\ndone\necho "X=$x"', ans: 'X=5', why: 'Przy x=4 warunek 4 < 5 jest prawdziwy, więc x rośnie do 5 i pętla kończy.' },
+        { id: 'scr-3', title: '3. Warunek logiczny &&', file: 'cond.sh', code: 'a=5; b=10\nif [ $a -lt $b ] && [ $b -gt 0 ]; then\n  echo "YES"\nelse\n  echo "NO"\nfi', ans: 'YES', why: 'Oba warunki liczbowe (5 < 10 oraz 10 > 0) są prawdziwe.' },
+        { id: 'scr-4', title: '4. FindFilesByExtension.sh (PUŁAPKA -eq)', file: './FindFilesByExtension.sh ./QuizDirectory txt', code: 'find "$DIR" -maxdepth 1 -type f | while IFS= read -r file; do\n  if [[ "$file" -eq *.$EXT ]]; then   # BŁĄD: -eq jest do LICZB!\n    echo "Found: $file"\n  else\n    echo "Skipping: $file"\n  fi\ndone', ans: 'Skipping: ./QuizDirectory/a.txt oraz Skipping: ./QuizDirectory/b.csv', why: 'Operator -eq porównuje liczby, nie dopasowuje wzorców napisowych (powinno być ==).' },
+        { id: 'scr-5', title: '5. test2.bash (find + basename)', file: 'bash test2.bash /home/pawel/agh/lab5/zdjecia', code: 'dir_path="$1"\nfor filepath in `find $dir_path -type f -name \'colors*\'`; do\n  echo $(basename "$filepath")\ndone', ans: 'colors.JPG oraz colors2.JPG', why: 'find znajduje pliki zaczynające się od colors, a basename obcina ścieżkę katalogu.' },
+        { id: 'scr-6', title: '6. cyclic.log (trap "" SIGINT + >>)', file: 'monitor.sh', code: 'trap "" SIGINT   # IGNORUJE Ctrl+C!\nwhile :; do\n  # ...\n  echo "$time_val,$no_processes,$load_avg" >> ~/$out_file\n  sleep 1\ndone', ans: 'Dodaje co ~1s nowy rekord do pliku; Ctrl+C NIE kończy skryptu.', why: '>> dopisuje (nie nadpisuje), a pusty string "" w trap wycisza SIGINT.' },
+        { id: 'scr-7', title: '7. sigint_handler podmieniający trap', file: 'double_ctrlc.sh', code: 'function sigint_handler() {\n  trap \'exit 1\' SIGINT   # tylko podmienia trap!\n}\ntrap sigint_handler SIGINT\nwhile true; do sleep 1; done', ans: '1. Ctrl+C NIE kończy skryptu — podmienia trap na exit 1 i pętla działa dalej.', why: 'Handler nie zawiera polecenia exit, więc dopiero 2. Ctrl+C zakończy skrypt.' }
+      ];
+
+      /* =====================================================================
+         DATA: 43 EXERCISES (ROZDZIAŁ 09 — PLIK PRZYKŁADOWYCH ZADAŃ)
+         ===================================================================== */
+      var EXERCISES = [
+        { n: 1, cat: 'I', q: 'Jakiej komendy użyjesz do utworzenia pustego pliku?', ans: 'b. touch', why: 'touch tworzy pusty plik lub aktualizuje znacznik czasu istniejącego.' },
+        { n: 2, cat: 'I', q: 'ls -lah | grep validate.awk -> -r-x------ 1 pawel pawel 579 ... validate.awk. Zaznacz prawdę.', ans: 'd. Użytkownik pawel może odczytać i wykonać plik validate.awk', why: 'Pierwsza trójka r-x daje właścicielowi (pawel) odczyt (r) i wykonanie (x).' },
+        { n: 3, cat: 'I', q: 'What does the second column in ls -l output represent?', ans: 'c. Number of hard links', why: '2. kolumna ls -l to zawsze liczba dowiązań twardych.' },
+        { n: 4, cat: 'I', q: 'What is the main difference between pwd and pwd -P?', ans: 'd. pwd shows logical path, pwd -P shows physical path', why: 'pwd zachowuje symlinki (logiczna), pwd -P je rozwiązuje (fizyczna).' },
+        { n: 5, cat: 'I', q: 'Co zrobi polecenie file dokument.pdf?', ans: 'c. Wyświetli typ pliku i informacje o nim', why: 'file bada nagłówek (liczby magiczne) i wypisuje typ pliku.' },
+        { n: 6, cat: 'I', q: 'Po nadpisaniu początku mystery przez \\x7fELF: file mystery hardlink symlink -> ELF, ELF, symbolic link. Dlaczego?', ans: 'a. file bada zawartość (magic(5)); hardlink współdzieli inode/dane, symlink to link bez -L.', why: 'file nie patrzy na rozszerzenie ani bit x.' },
+        { n: 7, cat: 'I', q: 'Które stwierdzenie o poleceniu basename jest prawdziwe?', ans: 'd. basename usuwa ścieżkę katalogu i zwraca tylko nazwę pliku lub ostatni komponent ścieżki.', why: 'Zwraca samą końcówkę ścieżki (opcjonalnie ucina sufiks).' },
+        { n: 8, cat: 'I', q: 'find /home/alice/docs -type f -name "*.txt" -exec basename {} .txt \\; (pliki: report.txt, summary.txt, notes.md, archive.tar.gz)', ans: 'd. report / summary', why: 'find wybiera *.txt, a basename {} .txt ucina ścieżkę i sufiks .txt.' },
+        { n: 9, cat: 'I', q: 'find -type f -name "*.log" | xargs rm przy nazwach ze spacjami i nowymi liniami — jaki problem i rozwiązanie?', ans: 'c. Dzielenie po białych znakach; rozwiązanie: find ... -print0 | xargs -0 rm', why: 'Separator NUL (-print0 / -0) bezpiecznie obsługuje spacje i znaki specjalne.' },
+        { n: 10, cat: 'I', q: 'Jakie wywołanie date da rezultat: January, 01/14/24 (en_US, 14 stycznia 2024)?', ans: "a. date +'%B, %D'", why: '%B = pełna nazwa miesiąca, %D = %m/%d/%y (%M to minuty!).' },
+
+        { n: 11, cat: 'II', q: 'Gdzie będzie widoczny rezultat: command |& tee -a output.txt?', ans: 'b. StdOut i StdErr widoczne w terminalu, StdOut i StdErr dopisane do pliku', why: '|& przekazuje oba strumienie; tee -a wypisuje i dopisuje.' },
+        { n: 12, cat: 'II', q: 'Wynik: grep -iv mike records.csv (plik zawiera m.in. 631, Mike, 55)', ans: 'b. Wszystkie linie OPRÓCZ 631, Mike, 55', why: '-i ignoruje wielkość liter, -v odwraca dopasowanie.' },
+        { n: 13, cat: 'II', q: 'Plik dane.txt: Apple, banana, APPLE, Orange, apricot, Banana. Polecenie: grep -v -i "apple" dane.txt', ans: 'c. banana, Orange, apricot, Banana (wyklucza Apple i APPLE)', why: '-i ignoruje wielkość liter, -v odrzuca linie zawierające apple (zostają 4 pozostałe).' },
+        { n: 14, cat: 'II', q: 'grep -P "^abc(?=\\d{3}xyz$)" dane.txt (abc123xyz, abc456xyz789, abcxyz...)', ans: 'd. abc123xyz', why: 'Lookahead wymaga dokładnie 3 cyfr i xyz na samym końcu linii ($).' },
+        { n: 15, cat: 'II', q: 'grep -P ",(\\w{10}|\\w{5}),\\d{2}" data.csv', ans: 'a. John,McGinnis,Phila,17,M oraz Anna,Jet,DesertCity,16,W', why: 'Phila ma 5 znaków, DesertCity ma 10 znaków, a po nich 2 cyfry wieku.' },
+        { n: 16, cat: 'II', q: 'cat data.csv | head -3 | tail -4 (6 linii w pliku)', ans: 'd. Pierwsze 3 linie (Jack, John, Rachel)', why: 'head -3 zostawia 3 linie, a tail -4 wypisuje wszystkie dostępne 3 linie.' },
+        { n: 17, cat: 'II', q: 'cat data.csv | tr "," ":" | cut -d":" -f2,4', ans: 'b. Doe:18, McGinnis:17, Repici:33, Tyler:54, Blankman:11, Jet:16', why: 'tr zamienia przecinki na :, a cut wybiera 2. (nazwisko) i 4. (wiek) kolumnę.' },
+        { n: 18, cat: 'II', q: 'awk -F"," \'/M$/ {AGE=$4} (AGE>=18) {printf "%s\\n", $0}\' data.csv', ans: 'c. Jack (18,M), Rachel (33,W), Stephen (54,M)', why: 'PUŁAPKA: zmienna AGE nie resetuje się po Jacku (18), więc Rachel (W) też przechodzi AGE>=18!' },
+        { n: 19, cat: 'II', q: 'sed "2~2 s/unix/Windows/2" unix_sample.txt (5 identycznych linii z 3x unix)', ans: 'c. Zamiana 2. wystąpienia unix na Windows w liniach parzystych (2, 4)', why: '2~2 oznacza linie parzyste, flaga 2 oznacza tylko drugie wystąpienie w linii.' },
+        { n: 20, cat: 'II', q: '5 naprzemiennych linii (unix/windows). X = uniq | wc -l, Y = sort | uniq | wc -l.', ans: 'a. X=5, Y=2', why: 'uniq usuwa tylko sąsiednie duplikaty (X=5); dopiero po sort zostają 2 unikalne (Y=2).' },
+        { n: 21, cat: 'II', q: 'awk \'{if(length($1)>=3 && NF==3) print substr($2,1,3) "-" NR ":" $3}\' dane.txt', ans: 'a. Kow-1:100, Now-2:200, Zie-3:150, Mal-4:200', why: '3 pierwsze litery nazwiska ($2), numer linii (NR) i 3. kolumna ($3).' },
+        { n: 22, cat: 'II', q: 'sed -r "s/^([A-Za-z]+) ([A-Za-z]+) ([0-9]+)$/\\2, \\1 (\\3)/" dane.txt', ans: 'b. Kowalski, Jan (100), Nowak, Anna (200), Zielinski, Piotr (150), Malinowska, Ewa (200)', why: 'Grupy przechwytujące przestawiają kolejność na Nazwisko, Imię (Liczba).' },
+
+        { n: 23, cat: 'III', q: 'Która komenda służy do zmiany priorytetu działającego procesu/procesów?', ans: 'd. renice', why: 'renice zmienia priorytet działającego procesu; nice uruchamia nowy.' },
+        { n: 24, cat: 'III', q: 'Która komenda wyśle do programu o PID=11 sygnał SIGSEGV (numer 11)?', ans: 'a. kill -n 11 11', why: 'Składnia: kill -n <numer_sygnału> <PID>.' },
+        { n: 25, cat: 'III', q: './prog & -> ./prog2 & -> fg -> Ctrl+Z -> jobs. Jaki wynik?', ans: 'c. [1]- Running ./prog & oraz [2]+ Stopped ./prog2', why: 'fg przejmuje ostatnie zadanie (./prog2), Ctrl+Z je zatrzymuje (+ = bieżące).' },
+        { n: 26, cat: 'III', q: 'Do czego służy komenda bg?', ans: 'b. Do wznowienia zatrzymanego procesu w tle.', why: 'bg wznawia zatrzymany (Stopped) proces w tle.' },
+        { n: 27, cat: 'III', q: 'Jaki wpływ ma znak & na końcu polecenia w Bashu?', ans: 'b. Uruchamia zadanie w tle w osobnym procesie, a powłoka natychmiast zwraca kontrolę.', why: 'Background job w osobnym procesie/grupie bez blokowania promptu.' },
+        { n: 28, cat: 'III', q: 'What happens to a screen session after detaching?', ans: 'd. It continues running in the background', why: 'Sesja screen po odłączeniu nadal działa w tle.' },
+        { n: 29, cat: 'III', q: 'Które stwierdzenie o pidof i kill jest prawdziwe?', ans: 'c. pidof zwraca PID po nazwie procesu, a kill pozwala wysłać różne sygnały (w tym zakończenie lub wstrzymanie).', why: 'kill nie służy tylko do zabijania — wysyła dowolny sygnał.' },
+        { n: 30, cat: 'III', q: 'Która komenda daje informację o aktualnie zajętej pamięci RAM?', ans: 'b. free -h', why: 'free -h pokazuje użycie pamięci RAM w czytelnym formacie.' },
+        { n: 31, cat: 'III', q: 'Które stwierdzenie o poleceniu ulimit jest prawdziwe?', ans: 'd. Ustawia limity soft i hard dla procesów potomnych powłoki; limit hard może zwiększyć tylko root.', why: 'ulimit nie jest globalny dla całego systemu.' },
+        { n: 32, cat: 'III', q: 'Co robi polecenie ssh-copy-id?', ans: 'a. Przesyła klucz publiczny na zdalny serwer i dodaje go do pliku authorized_keys', why: 'Nigdy nie wysyła klucza prywatnego id_rsa.' },
+
+        { n: 33, cat: 'IV', q: 'Do czego służy zmienna środowiskowa PS1?', ans: 'c. Do określania wyglądu i treści głównego promptu powłoki Bash.', why: 'PS1 definiuje znak zachęty (np. \\w, \\j).' },
+        { n: 34, cat: 'IV', q: 'Do czego służy zmienna specjalna $??', ans: 'c. Do przechowywania kodu wyjścia ostatnio wykonanego polecenia.', why: '0 oznacza sukces, wartość != 0 błąd.' },
+        { n: 35, cat: 'IV', q: 'Do czego służy konstrukcja $(komenda)?', ans: 'd. Do wykonania polecenia i podstawienia jego wyniku w miejsce wyrażenia.', why: 'Command substitution.' },
+        { n: 36, cat: 'IV', q: './test.bash arg1 arg2 (echo "X: $@"; echo "Y: $#")', ans: 'b. X: arg1 arg2 | Y: 2', why: '$@ to lista argumentów, $# to ich liczba (2).' },
+        { n: 37, cat: 'IV', q: 'x=0; while [ $x -lt 5 ]; do x=$(($x+1)); done; echo "X=$x"', ans: 'b. X=5', why: 'Pętla kończy dopiero gdy x przestaje być < 5, czyli przy X=5.' },
+        { n: 38, cat: 'IV', q: 'a=5; b=10; if [ $a -lt $b ] && [ $b -gt 0 ]; then echo YES; else echo NO; fi', ans: 'd. YES', why: 'Oba warunki (5 < 10 i 10 > 0) są prawdziwe.' },
+        { n: 39, cat: 'IV', q: 'Które stwierdzenie o set -v, set -x i set -vx jest prawdziwe?', ans: 'd. set -v wypisuje surowe linie przed rozwinięciami; set -x po rozwinięciach tuż przed wykonaniem; set -vx obie formy.', why: 'set -vx nie wykonuje linii dwukrotnie.' },
+        { n: 40, cat: 'IV', q: 'FindFilesByExtension.sh z warunkiem [[ "$file" -eq *.$EXT ]] dla a.txt i b.csv', ans: 'b. Skipping: ./QuizDirectory/a.txt oraz Skipping: ./QuizDirectory/b.csv', why: 'Operator -eq służy do liczb, więc warunek jest fałszywy dla obu plików.' },
+        { n: 41, cat: 'IV', q: 'for filepath in `find $dir_path -type f -name "colors*"`; do echo $(basename "$filepath"); done', ans: 'd. colors.JPG oraz colors2.JPG', why: 'find wybiera colors*, basename obcina ścieżkę.' },
+        { n: 42, cat: 'IV', q: 'Skrypt cyclic.log z trap "" SIGINT oraz echo ... >> ~/$out_file w pętli while :', ans: 'b. Dodaje co ~1s nowy rekord do pliku; po Ctrl+C działanie NIE zostanie zakończone.', why: '>> dopisuje, a trap "" SIGINT ignoruje Ctrl+C.' },
+        { n: 43, cat: 'IV', q: 'sigint_handler() { trap "exit 1" SIGINT; }; trap sigint_handler SIGINT; while true; do sleep 1; done -> co po 1. Ctrl+C?', ans: 'b. Skrypt nie zakończy się, lecz nadpisze trap SIGINT nowym (exit 1) i pętla będzie kontynuowana.', why: 'Pierwsze Ctrl+C tylko uruchamia funkcję podmieniającą trap.' }
+      ];
+
+      /* =====================================================================
+         DATA: 8 PRO MODULES (ROZDZIAŁ 10 — KOMPENDIUM MISTRZOWSKIE)
+         ===================================================================== */
+      var PRO_MODULES = [
+        { id: 'pro-10-1', num: '10.1 FHS & i-węzły', cmd: '/etc /var /proc /dev /tmp | inodes', desc: 'Mapa FHS: / korzeń, /etc konfiguracja, /var/log logi, /proc wirtualne jądro (/proc/loadavg, /proc/<PID>/fd), /dev urządzenia (/dev/null, /dev/zero), /tmp (Sticky Bit). 1. znak ls -l: - plik, d katalog, l symlink, p FIFO, c/b urządzenia, s socket. rm zwalnia dysk dopiero gdy hard_links==0 ORAZ żaden proces nie trzyma pliku otwartego!', ex: 'ls -i plik hardlink  # ten sam numer inode!', tags: 'FHS /etc /var /proc /dev /tmp inode stat ls -i fifo socket' },
+        { id: 'pro-10-2', num: '10.2 SUID/SGID/Sticky & umask', cmd: '4xxx / 2xxx / 1xxx | baza & (~umask)', desc: 'Na KATALOGU: r=ls, x=cd/wejście (chmod 711 ~), w=tworzenie i USUWANIE plików (do rm trzeba w na katalogu!). SUID (4xxx, u+s) = prawa właściciela; SGID (2xxx, g+s) = dziedziczenie grupy; Sticky (1xxx, +t, /tmp 1777) = usuwa tylko właściciel/root. Matematyka bitowa umask: maska 011 na pliku (666) daje 666 (NIE 655!), bo 666 nie ma bitów x do wyzerowania!', ex: 'chmod 2750 ~/wspolny | chmod 1777 /tmp | umask 027 -> 640/750', tags: 'suid sgid sticky bit 1777 umask bitowa matematyka 011 666' },
+        { id: 'pro-10-3', num: '10.3 Quoting & Parameter Expansion', cmd: "'...' vs \"...\" | ${var...}", desc: "'...' = pełny literał (nic nie rozwija); \"...\" = rozwija $var, $(cmd), $(( )) ale chroni spacje i globbing *. Parameter Expansion w czystym Bashu: ${var:-def} domyślna, ${#var} długość, ${var##*/} = basename, ${var%/*} = dirname, ${var%.*} utnij rozszerzenie, ${var//a/b} zamień wszystkie.", ex: 'P="/a/b/c.txt"; echo "${P##*/}" -> c.txt | echo "${P%.*}" -> /a/b/c', tags: 'quoting cudzysłowy parameter expansion ${var} basename dirname' },
+        { id: 'pro-10-4', num: '10.4 Deskryptory, Subshell & FIFO', cmd: '> out 2>&1 vs 2>&1 > out | mkfifo', desc: 'Kolejność od lewej: cmd > out 2>&1 (oba w pliku) vs cmd 2>&1 > out (stderr na ekranie, stdout w pliku!). Subshell (...) lub prawa strona potoku (|) gubi zmiany zmiennych — użyj { ...; } lub done < plik. FIFO (mkfifo): zapis blokuje się aż ktoś otworzy odczyt. Process Substitution: diff <(sort a) <(sort b).', ex: 'cnt=0; while read -r l; do ((cnt++)); done < plik.txt', tags: 'deskryptory 0 1 2 2>&1 subshell fifo mkfifo process substitution' },
+        { id: 'pro-10-5', num: '10.5 [ ] vs [[ ]] vs (( )) & Strict Mode', cmd: '&& || ; | set -euo pipefail', desc: '[ ] POSIX (wymaga "$x", -eq liczby, = napisy); [[ ]] Bash (bezpieczne puste, wzorce == *.txt, regex =~, && ||); (( )) arytmetyka C bez $. Łączenie: ; zawsze, && przy $?==0, || przy $?!=0. Strict Mode: set -euo pipefail (-e błąd przerywa, -u błąd na pustej zmiennej, pipefail błąd w środku potoku).', ex: 'set -euo pipefail && [[ "$f" == *.txt ]] && (( n++ ))', tags: '[ ] [[ ]] (( )) && || strict mode set -euo pipefail' },
+        { id: 'pro-10-6', num: '10.6 Dialekty Regex: BRE / ERE / PCRE', cmd: 'grep / grep -E / grep -P', desc: 'BRE (grep, sed): wymaga \\ przed \\(\\), \\{n,m\\}, \\+, \\?. ERE (grep -E, sed -r/-E, awk): bez \\ — (), {n,m}, +, ?, |. PCRE (grep -P): \\d, \\w, \\s, lookahead (?=...) / (?!...), leniwe *? +?. Kotwice ^ początek, $ koniec, [^abc] negacja klasy.', ex: "grep -P '^abc(?=\\d{3}xyz$)' | sed -E 's/([0-9]+)-([0-9]+)/\\2-\\1/'", tags: 'regex bre ere pcre grep -E grep -P lookahead lazy' },
+        { id: 'pro-10-7', num: '10.7 Procesy, Zombie, Cron & At', cmd: 'fork/exec | R S D T Z | nohup | cron | at', desc: 'Stany ps: R Running, S Sleeping, D Uninterruptible, T Stopped, Z Zombie (zakończony, czeka na wait() rodzica — kill -9 na Zombie NIE działa!). Orphan przejmuje PID 1. nohup cmd & / disown (odporny na SIGHUP). Cron (5 pól): min godz dz_m mies dz_t. At: jednorazowe (atq/atrm).', ex: '*/5 * * * 1-5 cmd  |  echo "echo OK > $(tty)" | at now + 5 min', tags: 'fork exec zombie orphan nohup disown cron crontab at atq df du' },
+        { id: 'pro-10-8', num: '10.8 Archiwa & Mistrzowskie Wzorce Tekstu', cmd: 'tar / gzip / zcat / awk BEGIN END / sort -k', desc: 'tar -czvf a.tar.gz kat/ (pakuj), -xzvf (rozpakuj), -tf (lista); gzip/gunzip; zcat *.gz | grep (bez rozpakowywania!); zip -r / unzip -l / -d. Wzorce: awk "{s+=\\$3} END {print s, s/NR}"; sed -n "2,5p"; sed "/wzor/d"; sort -t"," -k4,4nr; xargs -I {} -P 4.', ex: 'awk \'{c[$1]++} END {for(k in c) print k,c[k]}\' | sort -k2,2nr', tags: 'tar gzip zcat zip unzip awk begin end sed sort -k xargs -I -P' }
+      ];
+
+      /* =====================================================================
+         DATA: INSPECTOR DETAILS GENERATOR (100% COVERAGE — ZERO EMPTY MODALS)
+         ===================================================================== */
+      var DETAILS = {
+        'cmd-vim': {
+          cat: 'Rozdział 08 · Edytory', title: 'Vim',
+          human: 'Edytor trybowy: Esc = tryb poleceń, i/a/o = tryb pisania. Zapis i wyjście to :wq, :x lub ZZ.',
+          flags: [{ k: ':wq / :x / ZZ', v: 'Zapisz i wyjdź' }, { k: ':q!', v: 'Wyjdź bez zapisu' }, { k: ':set number', v: 'Włącza numerację linii' }, { k: ':%s/co/na/gic', v: 'Zamiana w całym pliku (g=wszystkie, i=case, c=potwierdź)' }],
+          code: 'vim +4 plik.txt          # otwórz od razu w 4. linii\n# Esc -> :set number     # pokaż numery linii\n# Esc -> :%s/unix/Linux/gic\n# Esc -> :wq             # zapisz i wyjdź',
+          exIn: 'Wyjście z zapisem w Vim', exOut: ':wq, :x lub ZZ', exWhy: 'Uwaga: polecenie :exit nie istnieje w standardowym Vimie.', trap: 'Zawsze wciśnij Esc przed wpisywaniem :wq!', rel: ['cmd-nano']
+        },
+        'cmd-nano': {
+          cat: 'Rozdział 08 · Edytory', title: 'Nano',
+          human: 'Prosty edytor tekstowy sterowany skrótami Ctrl (na dole ekranu ^ oznacza Ctrl).',
+          flags: [{ k: 'Ctrl+O / Ctrl+X', v: 'Zapisz / Wyjdź' }, { k: 'Ctrl+W / Ctrl+\\', v: 'Szukaj / Szukaj i zamień' }, { k: 'Ctrl+6 / Ctrl+K / Ctrl+U', v: 'Zaznacz / Wytnij / Wklej' }, { k: 'Ctrl+V / Ctrl+Y', v: 'Koniec pliku (strona w dół) / Strona w górę' }],
+          code: 'nano skrypt.sh\n# Ctrl+O -> Enter (zapisz)\n# Ctrl+X          (wyjdź)\n# Ctrl+\\          (szukaj i zamień)',
+          exIn: 'Przejście na koniec pliku w Nano', exOut: 'Ctrl+V lub Ctrl+End', exWhy: 'Ctrl+V przewija w dół / na koniec, a Ctrl+Y w górę.', trap: null, rel: ['cmd-vim']
+        }
+      };
+
+      function buildDetailFromCard(item, catName, isTrap) {
+        return {
+          cat: catName,
+          title: item.cmd || item.title || item.num,
+          human: item.desc || item.why || '',
+          flags: [{ k: 'Składnia / Klucz', v: item.cmd || item.ans || item.num }],
+          code: item.code || ('# Przykład użycia:\n' + (item.ex || item.cmd)),
+          exIn: item.file || item.q || ('Użycie: ' + (item.cmd || item.title)),
+          exOut: item.ans || item.ex || 'Patrz przykład powyżej',
+          exWhy: item.why || item.desc || '',
+          trap: isTrap ? item.desc : null,
+          rel: ['t1', 't2', 't4', 't7', 't9']
+        };
+      }
+
+      /* =====================================================================
+         RENDERING ALL SECTIONS SYNCHRONOUSLY INTO DOM (100% CTRL+F READY)
+         ===================================================================== */
+      function renderCardList(containerId, list, catName, extraClass) {
+        var el = document.getElementById(containerId);
+        if (!el) return;
+        var html = '';
+        for (var i = 0; i < list.length; i++) {
+          var c = list[i];
+          var isTrap = extraClass === 'trap-card';
+          if (!DETAILS[c.id]) DETAILS[c.id] = buildDetailFromCard(c, catName, isTrap);
+          html += '<article class="apple-card ' + (extraClass || '') + ' searchable-item" data-id="' + escHtml(c.id) + '"' + (isTrap ? ' data-trap="true"' : '') + '>' +
+            '<div class="card-top">' +
+              (c.num ? '<span class="pro-badge">' + escHtml(c.num) + '</span>' : '') +
+              '<span class="cmd-pill">' + escHtml(c.cmd) + '</span>' +
+              (isTrap ? '<span class="trap-badge">Pułapka</span>' : '') +
+            '</div>' +
+            '<div class="card-desc">' + escHtml(c.desc) + '</div>' +
+            (c.ex ? '<div class="card-ex"><strong>Przykład:</strong> ' + escHtml(c.ex) + '</div>' : '') +
+            '<div class="card-bottom"><span class="sr-tags">' + escHtml(c.tags || '') + '</span><span class="inspect-link">Inspektor →</span></div>' +
+          '</article>';
+        }
+        el.innerHTML = html;
+      }
+
+      function renderScripts() {
+        var el = document.getElementById('scriptsGrid');
+        if (!el) return;
+        var html = '';
+        for (var i = 0; i < SCRIPTS.length; i++) {
+          var s = SCRIPTS[i];
+          DETAILS[s.id] = buildDetailFromCard(s, 'Rozdział 07 · Czytanie Skryptów', s.id === 'scr-4' || s.id === 'scr-6' || s.id === 'scr-7');
+          html += '<article class="apple-card searchable-item" data-id="' + escHtml(s.id) + '" data-trap="' + (s.id === 'scr-4' || s.id === 'scr-6' || s.id === 'scr-7' ? 'true' : 'false') + '">' +
+            '<div class="card-top"><span class="cmd-pill">' + escHtml(s.title) + '</span></div>' +
+            '<div class="mac-term">' +
+              '<div class="mac-term-bar"><span class="t-dot td-r"></span><span class="t-dot td-y"></span><span class="t-dot td-g"></span><span>' + escHtml(s.file) + '</span></div>' +
+              '<pre class="mac-term-body">' + escHtml(s.code) + '</pre>' +
+            '</div>' +
+            '<div class="ex-ans">✓ Odpowiedź ABCD: ' + escHtml(s.ans) + '</div>' +
+            '<div class="ex-why">' + escHtml(s.why) + '</div>' +
+            '<div class="card-bottom"><span class="sr-tags">skrypt bash ' + escHtml(s.title) + ' ' + escHtml(s.ans) + '</span><span class="inspect-link">Inspektor →</span></div>' +
+          '</article>';
+        }
+        el.innerHTML = html;
+      }
+
+      function renderExercises() {
+        var el = document.getElementById('exercisesGrid');
+        if (!el) return;
+        var catLabels = { I: 'I. Pliki i uprawnienia', II: 'II. Tekst i strumienie', III: 'III. Procesy i administracja', IV: 'IV. Skrypty Bash i sygnały' };
+        var html = '';
+        for (var i = 0; i < EXERCISES.length; i++) {
+          var ex = EXERCISES[i];
+          var eid = 'ex-' + ex.n;
+          DETAILS[eid] = {
+            cat: 'Rozdział 09 · Zadanie #' + ex.n + ' (' + catLabels[ex.cat] + ')',
+            title: 'Zadanie #' + ex.n,
+            human: ex.q,
+            flags: [{ k: 'Poprawna odpowiedź', v: ex.ans }],
+            code: '# Pytanie #' + ex.n + ':\n# ' + ex.q + '\n# Odpowiedź: ' + ex.ans,
+            exIn: ex.q, exOut: ex.ans, exWhy: ex.why, trap: null, rel: ['t1', 't2', 't4', 't7']
+          };
+          html += '<article class="apple-card searchable-item" data-id="' + eid + '" data-excat="' + ex.cat + '">' +
+            '<div class="card-top">' +
+              '<span class="cmd-pill">Zadanie #' + ex.n + '</span>' +
+              '<span class="spot-badge">' + escHtml(catLabels[ex.cat]) + '</span>' +
+            '</div>' +
+            '<div class="card-desc"><strong>' + escHtml(ex.q) + '</strong></div>' +
+            '<div class="ex-ans">✓ ' + escHtml(ex.ans) + '</div>' +
+            '<div class="ex-why">' + escHtml(ex.why) + '</div>' +
+            '<div class="card-bottom"><span class="sr-tags">zadanie ' + ex.n + ' ' + escHtml(ex.q) + ' ' + escHtml(ex.ans) + '</span><span class="inspect-link">Inspektor →</span></div>' +
+          '</article>';
+        }
+        el.innerHTML = html;
+      }
+
+      /* =====================================================================
+         BOOT SEQUENCE (EACH MODULE ISOLATED IN TRY/CATCH)
+         ===================================================================== */
+      document.addEventListener('DOMContentLoaded', function () {
+        // 1. Render all content into DOM
+        try {
+          renderCardList('trapsGrid', TRAPS, 'Rozdział 01 · Pułapki ABCD', 'trap-card');
+          renderCardList('secPlikiGrid', CARDS_PLIKI, 'Rozdział 03 · Pliki & Prawa', '');
+          renderCardList('secTekstGrid', CARDS_TEKST, 'Rozdział 04 · Tekst & Regex', '');
+          renderCardList('secProcesyGrid', CARDS_PROCESY, 'Rozdział 05 · Procesy & SSH', '');
+          renderCardList('secBashGrid', CARDS_BASH, 'Rozdział 06 · Bash & Trap', '');
+          renderScripts();
+          renderExercises();
+          renderCardList('proGrid', PRO_MODULES, 'Rozdział 10 · Kompendium PRO', 'pro-card');
+        } catch (err) { console.error('Render error:', err); }
+
+        // 2. Theme Toggle
+        try {
+          var themeBtn = document.getElementById('themeToggleBtn');
+          themeBtn.addEventListener('click', function () {
+            var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            themeBtn.textContent = isDark ? '🌙 Ciemny' : '☀️ Jasny';
+          });
+        } catch (err) { console.error('Theme error:', err); }
+
+        // 3. Lab Widget 1: chmod + umask
+        try {
+          var chks = Array.prototype.slice.call(document.querySelectorAll('.chmod-chk'));
+          function updateChmod() {
+            var sums = { u: 0, g: 0, o: 0 };
+            var syms = { u: '', g: '', o: '' };
+            ['u', 'g', 'o'].forEach(function (w) {
+              var r = document.querySelector('.chmod-chk[data-who="' + w + '"][data-val="4"]').checked;
+              var wr = document.querySelector('.chmod-chk[data-who="' + w + '"][data-val="2"]').checked;
+              var x = document.querySelector('.chmod-chk[data-who="' + w + '"][data-val="1"]').checked;
+              sums[w] = (r ? 4 : 0) + (wr ? 2 : 0) + (x ? 1 : 0);
+              syms[w] = (r ? 'r' : '-') + (wr ? 'w' : '-') + (x ? 'x' : '-');
+            });
+            document.getElementById('chU').innerHTML = '<strong>' + sums.u + '</strong>';
+            document.getElementById('chG').innerHTML = '<strong>' + sums.g + '</strong>';
+            document.getElementById('chO').innerHTML = '<strong>' + sums.o + '</strong>';
+            var oct = '' + sums.u + sums.g + sums.o;
+            document.getElementById('chmodOut').textContent = 'chmod ' + oct + ' plik  →  -' + syms.u + syms.g + syms.o;
+          }
+          chks.forEach(function (c) { c.addEventListener('change', updateChmod); });
+          document.querySelectorAll('[data-preset]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var p = btn.getAttribute('data-preset');
+              ['u', 'g', 'o'].forEach(function (w, idx) {
+                var n = parseInt(p[idx], 10);
+                document.querySelector('.chmod-chk[data-who="' + w + '"][data-val="4"]').checked = !!(n & 4);
+                document.querySelector('.chmod-chk[data-who="' + w + '"][data-val="2"]').checked = !!(n & 2);
+                document.querySelector('.chmod-chk[data-who="' + w + '"][data-val="1"]').checked = !!(n & 1);
+              });
+              updateChmod();
+            });
+          });
+          var umaskMap = {
+            '022': 'umask 022 → Nowy plik (baza 666): <strong>644 (-rw-r--r--)</strong> | Katalog (baza 777): <strong>755 (drwxr-xr-x)</strong>',
+            '077': 'umask 077 → Nowy plik (baza 666): <strong>600 (-rw-------)</strong> | Katalog (baza 777): <strong>700 (drwx------)</strong>',
+            '027': 'umask 027 → Nowy plik (baza 666): <strong>640 (-rw-r-----)</strong> | Katalog (baza 777): <strong>750 (drwxr-x---)</strong>',
+            '002': 'umask 002 → Nowy plik (baza 666): <strong>664 (-rw-rw-r--)</strong> | Katalog (baza 777): <strong>775 (drwxrwxr-x)</strong>'
+          };
+          document.querySelectorAll('[data-umask]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              document.querySelectorAll('[data-umask]').forEach(function (b) { b.classList.remove('active'); });
+              btn.classList.add('active');
+              document.getElementById('umaskOut').innerHTML = umaskMap[btn.getAttribute('data-umask')] || '';
+            });
+          });
+        } catch (err) { console.error('Chmod widget error:', err); }
+
+        // 4. Lab Widget 2: Streams
+        try {
+          var streamData = {
+            pipe_tee_a: { cmd: '$ command |& tee -a output.txt', o: 'Widoczne ✓', e: 'Widoczne ✓', f: 'StdOut + StdErr DOPISANE ✓', n: '|& przesyła oba strumienie do potoku; tee -a wypisuje na ekran i dopisuje do pliku.' },
+            pipe_tee:   { cmd: '$ command |& tee output.txt',    o: 'Widoczne ✓', e: 'Widoczne ✓', f: 'StdOut + StdErr NADPISANE', n: 'Brak flagi -a powoduje NADPISANIE poprzedniej zawartości pliku!' },
+            gt:         { cmd: '$ command > output.txt',         o: 'Brak (w pliku)', e: 'Widoczne ✓', f: 'Tylko StdOut NADPISANE', n: 'Pojedyncze > nadpisuje plik i przechwytuje tylko StdOut (1).' },
+            gtgt:       { cmd: '$ command >> output.txt',        o: 'Brak (w pliku)', e: 'Widoczne ✓', f: 'Tylko StdOut DOPISANE ✓', n: 'Podwójne >> dopisuje na końcu pliku (jak w cyclic.log).' },
+            devnull:    { cmd: '$ command 2>/dev/null',          o: 'Widoczne ✓', e: 'Ukryte (kosz)', f: 'Brak pliku', n: '2>/dev/null wysyła wszystkie komunikaty błędów do czarnej dziury.' },
+            toerr:      { cmd: '$ echo "Błąd" >&2',              o: 'Puste', e: '"Błąd" na StdErr', f: 'Brak pliku', n: '>&2 przekierowuje standardowe wyjście komendy na kanał błędów (StdErr).' }
+          };
+          document.querySelectorAll('#streamBtns .lab-chip').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              document.querySelectorAll('#streamBtns .lab-chip').forEach(function (b) { b.classList.remove('active'); });
+              btn.classList.add('active');
+              var d = streamData[btn.getAttribute('data-st')];
+              document.getElementById('streamCmd').textContent = d.cmd;
+              document.getElementById('stOut').textContent = d.o;
+              document.getElementById('stErr').textContent = d.e;
+              document.getElementById('stFile').textContent = d.f;
+              document.getElementById('stNote').textContent = d.n;
+            });
+          });
+        } catch (err) { console.error('Stream widget error:', err); }
+
+        // 5. Lab Widget 3: date Decoder
+        try {
+          var dateFmt = '%B, %D';
+          var dateMap = { '%B': 'January', '%b': 'Jan', '%D': '01/14/24', '%m': '01', '%M': '05(MIN!)', '%d': '14', '%Y': '2024', '%y': '24', '%H:%M:%S': '14:05:09', '%c': 'Sun Jan 14 14:05:09 2024' };
+          function renderDate() {
+            var res = dateFmt;
+            Object.keys(dateMap).forEach(function (k) { res = res.split(k).join(dateMap[k]); });
+            document.getElementById('dateCmdOut').innerHTML = "$ date +'" + escHtml(dateFmt) + "'<br>→ " + escHtml(res);
+          }
+          document.querySelectorAll('#dateTokens .lab-chip').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              dateFmt = dateFmt ? (dateFmt + ' ' + btn.getAttribute('data-dt')) : btn.getAttribute('data-dt');
+              renderDate();
+            });
+          });
+          document.getElementById('dateResetBtn').addEventListener('click', function () {
+            dateFmt = '%B, %D';
+            renderDate();
+          });
+        } catch (err) { console.error('Date widget error:', err); }
+
+        // 6. Lab Widget 4: jobs Simulator
+        try {
+          var jobStates = {
+            '1': { t: '[1] 1042\n# ./prog działa w tle, prompt wraca od razu', e: '<strong>Krok 1 (./prog &amp;):</strong> Zadanie [1] startuje w tle (Running).' },
+            '2': { t: '[2] 1043\n# ./prog2 działa w tle jako bieżące (+)', e: '<strong>Krok 2 (./prog2 &amp;):</strong> Zadanie [2] startuje w tle i staje się bieżącym (+).' },
+            '3': { t: './prog2\n# ./prog2 przeniesione na pierwszy plan (Foreground)', e: '<strong>Krok 3 (fg):</strong> Bez argumentu fg wyciąga ostatnie zadanie (+), czyli ./prog2.' },
+            '4': { t: '^Z\n[2]+  Stopped                 ./prog2', e: '<strong>Krok 4 (Ctrl+Z):</strong> Wysyła SIGTSTP i zatrzymuje (Stopped) ./prog2.' },
+            '5': { t: '[1]-  Running                 ./prog &\n[2]+  Stopped                 ./prog2', e: '<strong>Krok 5 (jobs):</strong> [1]- Running ./prog &amp; (w tle) oraz [2]+ Stopped ./prog2 (zatrzymane, bez &amp;).' }
+          };
+          document.querySelectorAll('#jobSteps .lab-chip').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              document.querySelectorAll('#jobSteps .lab-chip').forEach(function (b) { b.classList.remove('active'); });
+              btn.classList.add('active');
+              var s = jobStates[btn.getAttribute('data-js')];
+              document.getElementById('jobTermOut').textContent = s.t;
+              document.getElementById('jobExplain').innerHTML = s.e;
+            });
+          });
+        } catch (err) { console.error('Jobs widget error:', err); }
+
+        // 7. Inspector Modal
+        var modal = document.getElementById('inspectorModal');
+        function openInspector(id) {
+          var d = DETAILS[id];
+          if (!d) return;
+          document.getElementById('modalCat').textContent = d.cat || '';
+          document.getElementById('modalTitle').textContent = d.title || '';
+          document.getElementById('modalHuman').textContent = d.human || '';
+          var fb = document.getElementById('modalFlagsBody');
+          fb.innerHTML = (d.flags || []).map(function (f) {
+            return '<tr><td>' + escHtml(f.k) + '</td><td>' + escHtml(f.v) + '</td></tr>';
+          }).join('');
+          document.getElementById('modalCode').textContent = d.code || '';
+          document.getElementById('modalExIn').textContent = d.exIn || '';
+          document.getElementById('modalExOut').textContent = d.exOut || '';
+          document.getElementById('modalExWhy').textContent = d.exWhy || '';
+          var tw = document.getElementById('modalTrapWrap');
+          if (d.trap) { tw.classList.remove('hidden'); document.getElementById('modalTrapText').textContent = d.trap; }
+          else { tw.classList.add('hidden'); }
+          var rw = document.getElementById('modalRelWrap');
+          var rc = document.getElementById('modalRelChips');
+          var rels = (d.rel || []).filter(function (rid) { return DETAILS[rid] && rid !== id; });
+          if (rels.length) {
+            rw.classList.remove('hidden');
+            rc.innerHTML = rels.map(function (rid) {
+              return '<button type="button" class="lab-chip" data-rel="' + escHtml(rid) + '">' + escHtml(DETAILS[rid].title) + '</button>';
+            }).join('');
+            rc.querySelectorAll('[data-rel]').forEach(function (b) {
+              b.addEventListener('click', function () { openInspector(b.getAttribute('data-rel')); });
+            });
+          } else { rw.classList.add('hidden'); }
+          modal.classList.add('open');
+        }
+        function closeInspector() { modal.classList.remove('open'); }
+
+        try {
+          document.getElementById('modalCloseBtn').addEventListener('click', closeInspector);
+          modal.addEventListener('click', function (e) { if (e.target === modal) closeInspector(); });
+          document.getElementById('modalCopyBtn').addEventListener('click', function () {
+            var txt = document.getElementById('modalCode').textContent;
+            var ta = document.createElement('textarea');
+            ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+            var btn = document.getElementById('modalCopyBtn');
+            btn.textContent = 'Skopiowano ✓';
+            setTimeout(function () { btn.textContent = '📋 Kopiuj'; }, 1400);
+          });
+          document.addEventListener('click', function (e) {
+            var card = e.target.closest('.searchable-item');
+            if (card && card.getAttribute('data-id') && !e.target.closest('button') && !e.target.closest('a')) {
+              openInspector(card.getAttribute('data-id'));
+            }
+          });
+        } catch (err) { console.error('Inspector error:', err); }
+
+        // 8. Ultra-Smart Fuzzy Spotlight Search + Filter + ScrollSpy
+        try {
+          var searchInput = document.getElementById('searchInput');
+          var clearBtn = document.getElementById('clearBtn');
+          var trapToggleBtn = document.getElementById('trapToggleBtn');
+          var visibleCountEl = document.getElementById('visibleCount');
+          var totalCountEl = document.getElementById('totalCount');
+          var emptyState = document.getElementById('emptyState');
+          var spotlightPanel = document.getElementById('spotlightPanel');
+          var spotList = document.getElementById('spotList');
+          var spotDym = document.getElementById('spotDym');
+
+          var items = Array.prototype.slice.call(document.querySelectorAll('.searchable-item'));
+          var sections = Array.prototype.slice.call(document.querySelectorAll('main > .sec-block'));
+          var exCatBtns = Array.prototype.slice.call(document.querySelectorAll('#exCatFilters .cat-pill'));
+          var spyLinks = Array.prototype.slice.call(document.querySelectorAll('#spyNav .sec-pill'));
+          var trapsOnly = false;
+          var activeExCat = 'all';
+          var spotResults = [];
+          var spotIdx = -1;
+
+          totalCountEl.textContent = items.length;
+          visibleCountEl.textContent = items.length;
+
+          var PL_MAP = { 'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z' };
+          function foldText(str) {
+            return String(str || '').toLowerCase().replace(/[ąćęłńóśźż]/g, function (c) { return PL_MAP[c] || c; });
+          }
+          function cleanToken(str) {
+            return foldText(str).replace(/[-_+~]/g, ' ').replace(/\s+/g, ' ').trim();
+          }
+          function tokenize(str) {
+            return cleanToken(str).split(/[^a-z0-9$?@#.:/]+/).filter(Boolean);
+          }
+
+          function damerauLev(a, b) {
+            var la = a.length, lb = b.length;
+            if (Math.abs(la - lb) > 3) return 99;
+            if (!la) return lb;
+            if (!lb) return la;
+            var d = [];
+            for (var i = 0; i <= la; i++) { d[i] = [i]; }
+            for (var j = 0; j <= lb; j++) { d[0][j] = j; }
+            for (var i2 = 1; i2 <= la; i2++) {
+              for (var j2 = 1; j2 <= lb; j2++) {
+                var cost = a[i2 - 1] === b[j2 - 1] ? 0 : 1;
+                d[i2][j2] = Math.min(d[i2 - 1][j2] + 1, d[i2][j2 - 1] + 1, d[i2 - 1][j2 - 1] + cost);
+                if (i2 > 1 && j2 > 1 && a[i2 - 1] === b[j2 - 2] && a[i2 - 2] === b[j2 - 1]) {
+                  d[i2][j2] = Math.min(d[i2][j2], d[i2 - 2][j2 - 2] + 1);
+                }
+              }
+            }
+            return d[la][lb];
+          }
+          function maxFuzzyDist(len) { return len <= 3 ? 0 : (len <= 5 ? 1 : (len <= 9 ? 2 : 3)); }
+
+          var SYN_GROUPS = [
+            { k: ['prawa','uprawnienia','dostep','perm','permissions','rwx'], t: ['chmod','umask','chown','chgrp','suid','sgid','sticky','ls'] },
+            { k: ['pamiec','ram','memory','obciazenie','cpu'], t: ['free','rss','vsz','ps','loadavg','ulimit'] },
+            { k: ['tlo','background','zatrzymac','wznowic','proces','procesy','zabic','sygnal','priorytet'], t: ['bg','fg','jobs','kill','pidof','nice','renice','trap','sigkill','sigterm','sigint','sigsegv','screen','zombie'] },
+            { k: ['skrot','link','dowiazanie','petla','sciezka','fizyczna','logiczna','twarde','symboliczne'], t: ['ln','symlink','hardlink','inode','pwd','file'] },
+            { k: ['zamiana','replace','kolumna','wytnij','szukaj','wzorzec','regex','duplikaty','wiersze','linie'], t: ['sed','awk','cut','tr','grep','sort','uniq','wc','head','tail','pcre'] },
+            { k: ['zapis','wyjscie','edytor','numeracja','cofnij'], t: ['vim','nano','wq','number','ctrl'] },
+            { k: ['spacje','znajdz','rozszerzenie','nazwa'], t: ['find','xargs','print0','basename'] },
+            { k: ['blad','stderr','stdout','dopisz','nadpisz','potok','strumien'], t: ['tee','dev/null','fifo','subshell'] },
+            { k: ['haslo','klucz','serwer','zdalny'], t: ['ssh','keygen','copy','authorized_keys','scp'] },
+            { k: ['czas','data','miesiac','minuty','harmonogram'], t: ['date','cron','at'] }
+          ];
+          var SYN_MAP = {};
+          SYN_GROUPS.forEach(function (g) {
+            g.k.forEach(function (key) {
+              var fk = foldText(key);
+              if (!SYN_MAP[fk]) SYN_MAP[fk] = [];
+              g.t.forEach(function (tgt) { if (SYN_MAP[fk].indexOf(tgt) === -1) SYN_MAP[fk].push(tgt); });
+            });
+          });
+
+          var SEC_NAMES = {
+            'pulapki': '01 Pułapki', 'labs': '02 Lab', 'pliki': '03 Pliki', 'tekst': '04 Tekst',
+            'procesy': '05 Procesy', 'bash': '06 Bash', 'skrypty': '07 Skrypty',
+            'edytory': '08 Edytory', 'przykladowe-zadania': '09 Zadania', 'kompendium-pro': '10 Kompendium PRO'
+          };
+
+          var VOCAB = Object.keys(SYN_MAP);
+          var INDEX = items.map(function (el) {
+            var secEl = el.closest('.sec-block');
+            var secId = secEl ? secEl.id : '';
+            var titleEl = el.querySelector('.cmd-pill');
+            var descEl = el.querySelector('.card-desc');
+            var tagsEl = el.querySelector('.sr-tags');
+            var rawTitle = titleEl ? titleEl.textContent.trim() : (el.getAttribute('data-id') || '');
+            var rawDesc = descEl ? descEl.textContent.trim() : el.textContent.trim().slice(0, 120);
+            var rawTags = tagsEl ? tagsEl.textContent.trim() : '';
+            var rawFull = el.textContent.trim();
+            var tw = tokenize(rawTitle);
+            var tgw = tokenize(rawTags);
+            tw.concat(tgw).forEach(function (w) { if (w.length >= 3 && VOCAB.indexOf(w) === -1) VOCAB.push(w); });
+            return {
+              el: el, secId: secId, secLabel: SEC_NAMES[secId] || '', id: el.getAttribute('data-id') || '',
+              isTrap: el.getAttribute('data-trap') === 'true', exCat: el.getAttribute('data-excat') || '',
+              rawTitle: rawTitle, rawDesc: rawDesc,
+              fTitle: foldText(rawTitle), fTags: foldText(rawTags), fBody: foldText(rawFull),
+              cTitle: cleanToken(rawTitle), cBody: cleanToken(rawFull),
+              titleWords: tw, tagWords: tgw, bodyWords: tokenize(rawFull)
+            };
+          });
+
+          function expandSyn(tok) {
+            if (SYN_MAP[tok]) return SYN_MAP[tok];
+            if (tok.length >= 4) {
+              var out = [];
+              Object.keys(SYN_MAP).forEach(function (k) {
+                if (k.indexOf(tok) === 0 || damerauLev(tok, k) <= 1) {
+                  SYN_MAP[k].forEach(function (t) { if (out.indexOf(t) === -1) out.push(t); });
+                }
+              });
+              return out;
+            }
+            return [];
+          }
+
+          function scoreEntry(entry, tokens) {
+            var total = 0, matchType = 'exact';
+            for (var i = 0; i < tokens.length; i++) {
+              var tok = tokens[i], best = 0, tType = 'exact';
+              if (entry.titleWords.indexOf(tok) !== -1 || entry.cTitle === tok) best = 100;
+              else if (entry.titleWords.some(function (w) { return w.indexOf(tok) === 0; })) best = 75;
+              else if (entry.fTitle.indexOf(tok) !== -1 || entry.cTitle.indexOf(tok) !== -1) best = 58;
+              if (best < 50 && (entry.tagWords.indexOf(tok) !== -1 || entry.fTags.indexOf(tok) !== -1)) best = 50;
+              if (best < 28 && (entry.fBody.indexOf(tok) !== -1 || entry.cBody.indexOf(tok) !== -1)) best = 28;
+              if (best < 32) {
+                var syns = expandSyn(tok);
+                if (syns.some(function (s) { return entry.fTitle.indexOf(s) !== -1 || entry.fTags.indexOf(s) !== -1 || entry.fBody.indexOf(s) !== -1; })) {
+                  best = 32; tType = 'syn';
+                }
+              }
+              if (best === 0 && tok.length >= 4) {
+                var lim = maxFuzzyDist(tok.length);
+                for (var j = 0; j < entry.titleWords.length; j++) {
+                  if (damerauLev(tok, entry.titleWords[j]) <= lim) { best = 38; tType = 'fuzzy'; break; }
+                }
+                if (best === 0) {
+                  for (var k = 0; k < entry.tagWords.length; k++) {
+                    if (damerauLev(tok, entry.tagWords[k]) <= lim) { best = 26; tType = 'fuzzy'; break; }
+                  }
+                }
+                if (best === 0) {
+                  for (var m = 0; m < entry.bodyWords.length; m++) {
+                    if (Math.abs(entry.bodyWords[m].length - tok.length) <= lim && damerauLev(tok, entry.bodyWords[m]) <= lim) {
+                      best = 18; tType = 'fuzzy'; break;
+                    }
+                  }
+                }
+              }
+              if (best === 0) return null;
+              total += best;
+              if (tType === 'fuzzy') matchType = 'fuzzy';
+              else if (tType === 'syn' && matchType === 'exact') matchType = 'syn';
+            }
+            return { entry: entry, score: total, matchType: matchType };
+          }
+
+          function suggestTypo(tokens) {
+            var sugs = [];
+            tokens.forEach(function (tok) {
+              if (tok.length < 4 || VOCAB.indexOf(tok) !== -1) return;
+              var bestW = null, bestD = 99, lim = maxFuzzyDist(tok.length);
+              VOCAB.forEach(function (w) {
+                if (Math.abs(w.length - tok.length) > lim) return;
+                var d = damerauLev(tok, w);
+                if (d > 0 && d <= lim && d < bestD) { bestD = d; bestW = w; }
+              });
+              if (bestW && sugs.indexOf(bestW) === -1) sugs.push(bestW);
+            });
+            return sugs.slice(0, 3);
+          }
+
+          function jumpToCard(el) {
+            spotlightPanel.classList.add('hidden');
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.classList.remove('pulse-target');
+            void el.offsetWidth;
+            el.classList.add('pulse-target');
+          }
+
+          function renderSpotlight(scored, tokens) {
+            var q = searchInput.value.trim();
+            if (q.length < 2 || !scored.length) {
+              spotlightPanel.classList.add('hidden');
+              spotResults = []; spotIdx = -1;
+              return;
+            }
+            spotResults = scored.slice(0, 6);
+            spotIdx = 0;
+            var dym = suggestTypo(tokens);
+            if (dym.length) {
+              spotDym.innerHTML = '<span>Czy chodziło Ci o:</span>' + dym.map(function (w) {
+                return '<button type="button" class="dym-chip" data-dym="' + escHtml(w) + '">' + escHtml(w) + '</button>';
+              }).join('');
+              spotDym.classList.remove('hidden');
+              spotDym.querySelectorAll('.dym-chip').forEach(function (b) {
+                b.addEventListener('click', function () { searchInput.value = b.getAttribute('data-dym'); applyFilter(); searchInput.focus(); });
+              });
+            } else { spotDym.classList.add('hidden'); }
+
+            var bMap = {
+              exact: '<span class="spot-badge mb-exact">🎯 Dokładne</span>',
+              syn: '<span class="spot-badge mb-syn">💡 Synonim</span>',
+              fuzzy: '<span class="spot-badge mb-fuzzy">✨ ~Literówka</span>'
+            };
+            spotList.innerHTML = spotResults.map(function (r, idx) {
+              return '<div class="spot-item ' + (idx === 0 ? 'spot-active' : '') + '" data-sidx="' + idx + '">' +
+                '<div class="spot-main">' +
+                  '<div class="spot-title-row"><span class="spot-title">' + escHtml(r.entry.rawTitle) + '</span><span class="spot-badge">' + escHtml(r.entry.secLabel) + '</span>' + (bMap[r.matchType] || '') + '</div>' +
+                  '<div class="spot-snippet">' + escHtml(r.entry.rawDesc) + '</div>' +
+                '</div>' +
+                '<button type="button" class="spot-insp-btn" data-insp="' + escHtml(r.entry.id) + '">🔍 Inspektor</button>' +
+              '</div>';
+            }).join('');
+
+            spotList.querySelectorAll('.spot-item').forEach(function (row) {
+              row.addEventListener('click', function (e) {
+                if (e.target.closest('.spot-insp-btn')) return;
+                var item = spotResults[parseInt(row.getAttribute('data-sidx'), 10)];
+                if (item) jumpToCard(item.entry.el);
+              });
+            });
+            spotList.querySelectorAll('.spot-insp-btn').forEach(function (btn) {
+              btn.addEventListener('click', function (e) { e.stopPropagation(); openInspector(btn.getAttribute('data-insp')); });
+            });
+            spotlightPanel.classList.remove('hidden');
+          }
+
+          function applyFilter() {
+            var q = searchInput.value.trim();
+            var tokens = tokenize(q);
+            var vis = 0, scored = [];
+            INDEX.forEach(function (entry) {
+              if (trapsOnly && !entry.isTrap) { entry.el.classList.add('hidden'); return; }
+              if (entry.exCat && activeExCat !== 'all' && entry.exCat !== activeExCat) { entry.el.classList.add('hidden'); return; }
+              if (!tokens.length) { entry.el.classList.remove('hidden'); vis++; return; }
+              var res = scoreEntry(entry, tokens);
+              if (res) { entry.el.classList.remove('hidden'); scored.push(res); vis++; }
+              else { entry.el.classList.add('hidden'); }
+            });
+            scored.sort(function (a, b) { return b.score - a.score; });
+            renderSpotlight(scored, tokens);
+            sections.forEach(function (sec) {
+              if (sec.id === 'labs') { sec.classList.toggle('hidden', trapsOnly || tokens.length > 0); return; }
+              sec.classList.toggle('hidden', sec.querySelector('.searchable-item:not(.hidden)') === null);
+            });
+            visibleCountEl.textContent = vis;
+            emptyState.classList.toggle('hidden', vis > 0);
+          }
+
+          function resetAll() {
+            searchInput.value = ''; trapsOnly = false; activeExCat = 'all';
+            trapToggleBtn.classList.remove('active-trap');
+            spotlightPanel.classList.add('hidden');
+            exCatBtns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-cat') === 'all'); });
+            applyFilter();
+          }
+
+          exCatBtns.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              activeExCat = btn.getAttribute('data-cat');
+              exCatBtns.forEach(function (b) { b.classList.remove('active'); });
+              btn.classList.add('active');
+              applyFilter();
+            });
+          });
+
+          var debTimer = null;
+          searchInput.addEventListener('input', function () { clearTimeout(debTimer); debTimer = setTimeout(applyFilter, 50); });
+          clearBtn.addEventListener('click', function () { resetAll(); searchInput.blur(); });
+          document.getElementById('emptyResetBtn').addEventListener('click', resetAll);
+          trapToggleBtn.addEventListener('click', function () {
+            trapsOnly = !trapsOnly;
+            trapToggleBtn.classList.toggle('active-trap', trapsOnly);
+            applyFilter();
+          });
+
+          document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+              if (modal.classList.contains('open')) closeInspector();
+              else { resetAll(); searchInput.blur(); }
+            } else if (e.key === '/' && !modal.classList.contains('open') && document.activeElement !== searchInput) {
+              e.preventDefault(); searchInput.focus(); searchInput.select();
+            } else if (!spotlightPanel.classList.contains('hidden') && spotResults.length) {
+              if (e.key === 'ArrowDown') {
+                e.preventDefault(); spotIdx = (spotIdx + 1) % spotResults.length;
+                spotList.querySelectorAll('.spot-item').forEach(function (el, i) { el.classList.toggle('spot-active', i === spotIdx); });
+              } else if (e.key === 'ArrowUp') {
+                e.preventDefault(); spotIdx = (spotIdx - 1 + spotResults.length) % spotResults.length;
+                spotList.querySelectorAll('.spot-item').forEach(function (el, i) { el.classList.toggle('spot-active', i === spotIdx); });
+              } else if (e.key === 'Enter' && document.activeElement === searchInput && spotIdx >= 0) {
+                e.preventDefault(); jumpToCard(spotResults[spotIdx].entry.el);
+              }
+            }
+          });
+
+          // ScrollSpy
+          if ('IntersectionObserver' in window) {
+            var obs = new IntersectionObserver(function (entries) {
+              entries.forEach(function (en) {
+                if (en.isIntersecting) {
+                  spyLinks.forEach(function (l) { l.classList.toggle('active-spy', l.getAttribute('data-spy') === en.target.id); });
+                }
+              });
+            }, { rootMargin: '-25% 0px -65% 0px' });
+            sections.forEach(function (s) { obs.observe(s); });
+          }
+        } catch (err) { console.error('Search/ScrollSpy error:', err); }
+      });
+    })();
+  </script>
+</body>
+</html>
